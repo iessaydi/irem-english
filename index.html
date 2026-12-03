@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Irem’s English</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, adult, encouraging; a private trainer, not a school
+   IDEA: an Iznik tile workbook: cobalt and turquoise, one week at a time
+   PICTURE: the session player, a big cobalt timer ring that runs each block
+   COLOUR and TYPE: white, cobalt #1d3a9e, turquoise #0f8f84, tile red #d8432f; Onest throughout
+   LAYOUT: week list on the left, one focused week on the right, tabs for Overview / Monday / Thursday / Homework / Quiz */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0e1328);--panel:light-dark(#f4f6fc,#151b36);--ink:light-dark(#141a33,#e9ecf8);--soft:light-dark(#5a6382,#a3abc9);
+--line:light-dark(#e1e6f3,#262e52);--co:light-dark(#1d3a9e,#8fa6ff);--coInk:light-dark(#ffffff,#0e1328);--side:light-dark(#1d3a9e,#121937);
+--tq:light-dark(#0f8f84,#40cbbd);--tqBg:light-dark(#e3f5f3,#123331);--rd:light-dark(#d8432f,#ff8a78);--rdBg:light-dark(#fdecea,#3a1c1a);--card:light-dark(#ffffff,#1a2141)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:16.5px/1.55 Onest,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,h4{line-height:1.12;margin:0;text-wrap:balance;font-weight:700}
+button{font:inherit;color:inherit}
+button:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--tq);outline-offset:2px}
+.app{display:grid;grid-template-columns:300px minmax(0,1fr);min-height:100vh}
+
+/* sidebar */
+.side{background:var(--side);color:#fff;padding:24px 16px;position:sticky;top:0;height:100vh;overflow-y:auto}
+.brand{padding:0 8px 18px}
+.brand h1{font-size:22px}
+.brand p{margin:4px 0 0;font-size:14px;opacity:.75}
+.prog{display:flex;align-items:center;gap:14px;background:rgba(255,255,255,.08);border-radius:14px;padding:14px;margin-bottom:18px}
+.prog svg{flex:none}
+.prog b{display:block;font-size:20px}
+.prog span{font-size:13.5px;opacity:.8}
+.ph{margin:16px 8px 6px;font-size:13.5px;font-weight:600;opacity:.7}
+.wk{display:grid;grid-template-columns:30px minmax(0,1fr) 20px;align-items:center;gap:10px;width:100%;text-align:left;background:none;border:0;color:#fff;padding:9px 10px;border-radius:10px;cursor:pointer;min-height:44px}
+.wk:hover{background:rgba(255,255,255,.08)}
+.wk.on{background:#fff;color:#1d3a9e}
+.wk .n{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:14px;font-weight:600;border:1.5px solid currentColor;opacity:.9}
+.wk.done .n{background:var(--tq);border-color:var(--tq);color:#fff;opacity:1}
+.wk .t{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wk .cp{width:8px;height:8px;border-radius:50%;background:#ffcf4d;justify-self:center}
+
+/* main */
+main{padding:clamp(20px,3.5vw,44px) clamp(16px,4vw,56px) 64px;max-width:1080px;width:100%}
+.mbar{display:none}
+.head{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;align-items:flex-end}
+.where{color:var(--co);font-weight:600;font-size:15px}
+.head h2{font-size:clamp(32px,4.6vw,46px);margin:6px 0 10px;letter-spacing:-.01em}
+.goal{display:flex;gap:10px;align-items:flex-start;background:var(--tqBg);color:var(--ink);border-radius:12px;padding:12px 16px;max-width:620px}
+.goal svg{flex:none;margin-top:3px;color:var(--tq)}
+.pager{display:flex;gap:8px}
+.ib{width:44px;height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);cursor:pointer;display:grid;place-items:center}
+.ib:disabled{opacity:.35;cursor:default}
+.tabs{display:flex;gap:4px;margin:28px 0 24px;padding:4px;background:var(--panel);border-radius:14px;overflow-x:auto}
+.tabs button{flex:1 0 auto;border:0;background:none;padding:10px 16px;border-radius:10px;cursor:pointer;font-weight:600;color:var(--soft);min-height:44px;white-space:nowrap;display:flex;align-items:center;gap:8px;justify-content:center}
+.tabs button[aria-selected=true]{background:var(--card);color:var(--co);box-shadow:0 1px 2px rgba(20,26,51,.12)}
+.tabs .sh{display:none}.tabs .dot{width:7px;height:7px;border-radius:50%;background:var(--tq)}
+
+.btn{border:0;border-radius:12px;padding:0 20px;min-height:46px;font-weight:600;cursor:pointer;background:var(--panel);color:var(--ink);display:inline-flex;align-items:center;gap:8px}
+.btn.pri{background:var(--co);color:var(--coInk)}
+.btn.tq{background:var(--tq);color:#fff}
+.btn.ghost{background:none;border:1.5px solid var(--line)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+
+/* overview */
+.ov{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:28px}
+.sec h3{font-size:20px;margin-bottom:12px}
+.rule{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.rule li{padding:10px 14px;background:var(--panel);border-radius:10px}
+.trn{margin-top:14px;border-left:4px solid var(--rd);background:var(--rdBg);border-radius:0 12px 12px 0;padding:12px 16px}
+.trn b{color:var(--rd);display:block;font-size:14px;margin-bottom:2px}
+.exs{margin-top:16px;display:grid;gap:6px}
+.exs p{margin:0;font-size:17px}
+.exs p::before{content:"“";color:var(--co);font-weight:700;margin-right:2px}
+.exs p::after{content:"”";color:var(--co);font-weight:700}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.fc{perspective:700px;height:84px;border:0;background:none;padding:0;cursor:pointer}
+.fc .in{display:block;position:relative;width:100%;height:100%;transition:transform .45s;transform-style:preserve-3d}
+.fc.flip .in{transform:rotateY(180deg)}
+.fc .f,.fc .b{position:absolute;inset:0;border-radius:12px;display:grid;place-items:center;padding:8px;backface-visibility:hidden;text-align:center;font-weight:600}
+.fc .f{background:var(--card);border:1.5px solid var(--line);color:var(--co);font-size:17px}
+.fc .b{background:var(--co);color:var(--coInk);transform:rotateY(180deg);font-size:16px}
+.hint{color:var(--soft);font-size:14px;margin:10px 0 0}
+
+/* session list */
+.sesshead{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:16px}
+.sesshead p{margin:0;color:var(--soft)}
+.tl{list-style:none;margin:0;padding:0;position:relative}
+.tl::before{content:"";position:absolute;left:21px;top:20px;bottom:20px;width:2px;background:var(--line)}
+.st{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:14px;align-items:start;padding:10px 0;position:relative}
+.ck{width:44px;height:44px;border-radius:50%;border:2px solid var(--line);background:var(--bg);display:grid;place-items:center;cursor:pointer;position:relative;z-index:1;color:transparent}
+.st.ok .ck{background:var(--tq);border-color:var(--tq);color:#fff}
+.st h4{font-size:17px;margin-top:9px}
+.st p{margin:3px 0 0;color:var(--soft)}
+.st.ok h4,.st.ok p{opacity:.55}
+.tm{font-weight:600;color:var(--co);white-space:nowrap;padding-top:10px;font-variant-numeric:tabular-nums}
+.tag{display:inline-block;font-size:12.5px;font-weight:600;border-radius:99px;padding:2px 9px;margin-left:8px;vertical-align:2px}
+.tag.Fluency{background:var(--tqBg);color:var(--tq)}
+.tag.Accuracy{background:var(--rdBg);color:var(--rd)}
+
+/* player */
+.player{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:28px;background:var(--panel);border-radius:20px;padding:clamp(18px,3vw,32px)}
+.pmain{display:grid;grid-template-columns:auto minmax(0,1fr);gap:28px;align-items:center}
+.ring{position:relative;width:220px;height:220px}
+.ring svg{transform:rotate(-90deg)}
+.ring .tx{position:absolute;inset:0;display:grid;place-items:center;text-align:center}
+.ring .big{font-size:46px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1}
+.ring .sm{font-size:14px;color:var(--soft);margin-top:4px}
+.ring.over .big{color:var(--rd)}
+.pinfo .of{color:var(--soft);font-weight:600;font-size:14.5px}
+.pinfo h3{font-size:clamp(24px,3vw,32px);margin:6px 0 10px}
+.pinfo p{margin:0 0 18px;font-size:17.5px;max-width:52ch}
+.plist{list-style:none;margin:0;padding:0;display:grid;gap:4px;align-content:start}
+.plist button{width:100%;display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:10px;align-items:center;text-align:left;border:0;background:none;padding:8px 10px;border-radius:10px;cursor:pointer;min-height:40px;font-size:15px}
+.plist button.cur{background:var(--card);font-weight:600;color:var(--co)}
+.plist .d{width:18px;height:18px;border-radius:50%;border:2px solid var(--line)}
+.plist .ok .d{background:var(--tq);border-color:var(--tq)}
+.plist small{color:var(--soft)}
+
+/* homework */
+.hwl{display:grid;gap:10px}
+.hwi{display:grid;grid-template-columns:44px 120px minmax(0,1fr);gap:14px;align-items:center;border:1.5px solid var(--line);border-radius:14px;padding:12px 16px;cursor:pointer;background:var(--card);text-align:left;width:100%}
+.hwi .ck{border-color:var(--line)}
+.hwi.ok .ck{background:var(--tq);border-color:var(--tq);color:#fff}
+.hwi.ok .what{opacity:.55}
+.hwi .day{font-weight:700;color:var(--co)}
+.hwi .min{display:block;font-size:13.5px;color:var(--soft);font-weight:500}
+
+
+/* lesson */
+.lwrap{display:grid;grid-template-columns:200px minmax(0,1fr);gap:28px;align-items:start}
+.lnavs{position:sticky;top:16px;display:grid;gap:4px}
+.lnav{display:flex;align-items:center;gap:10px;border:0;background:none;text-align:left;padding:10px 12px;border-radius:12px;cursor:pointer;font-weight:600;color:var(--soft);min-height:44px}
+.lnav .ln{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:13px;border:1.5px solid var(--line)}
+.lnav.on{background:var(--panel);color:var(--co)}.lnav.on .ln{background:var(--co);border-color:var(--co);color:var(--coInk)}
+.lbody h3{font-size:22px;margin:0 0 6px}.lbody h3:not(:first-child){margin-top:28px}
+.lhint{color:var(--soft);margin:0 0 14px;font-size:15px}
+.ltext{background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:22px 24px;margin-bottom:8px;font-size:18px;line-height:1.7;max-width:68ch}
+.ltext p{margin:0 0 14px}
+.lth{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px;flex-wrap:wrap}.lth h4{font-size:21px}
+.btn.sm{min-height:40px;padding:0 14px}
+.gloss{display:flex;flex-wrap:wrap;gap:8px;border-top:1px solid var(--line);padding-top:14px;font-size:14.5px;line-height:1.3}
+.gloss span{background:var(--panel);border-radius:8px;padding:5px 10px}.gloss b{color:var(--co);margin-right:4px}
+.lex{margin:0;padding-left:24px;display:grid;gap:10px}
+.lex li{padding:10px 12px;border-radius:12px;background:var(--panel);line-height:2.1}
+.lex li.good{background:var(--tqBg)}.lex li.bad{background:var(--rdBg)}
+.lex li>span:first-child{margin-right:10px}
+.lex small{display:block;line-height:1.4;font-weight:600}
+.okc{color:var(--tq)}.badc{color:var(--rd)}
+.tfb{display:inline-flex;gap:6px;flex-wrap:wrap;vertical-align:middle}
+.tfb.col{display:grid;gap:6px;width:100%}
+.tfb button{border:1.5px solid var(--line);background:var(--card);border-radius:10px;padding:6px 14px;min-height:40px;cursor:pointer;font-weight:500;text-align:left;line-height:1.3}
+.tfb button.r{border-color:var(--tq);background:var(--tqBg);font-weight:600}.tfb button.w{border-color:var(--rd);background:var(--rdBg)}
+.tfb button:disabled{cursor:default;color:var(--ink)}
+.gin{width:76px;margin:0 6px;font:inherit;font-weight:600;text-align:center;border:0;border-bottom:2px solid var(--co);background:var(--card);border-radius:6px 6px 0 0;padding:2px 4px;color:var(--ink);font-size:16px}
+.win,.lex select{display:block;width:100%;max-width:420px;margin-top:6px;font:16px Onest,sans-serif;padding:10px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);line-height:1.3}
+.lex select{display:inline-block;width:auto;min-width:180px;margin:0 0 0 12px}
+.lex em{color:var(--soft);font-style:normal;font-weight:600}
+.lbox{border:1.5px solid var(--line);border-radius:16px;padding:18px 20px;margin-top:18px;background:var(--card)}
+.lbox h4{font-size:18px;margin-bottom:10px}
+.lbox .btn{margin-top:14px}
+.lres{margin-top:12px;font-weight:700;color:var(--rd)}.lres.ok{color:var(--tq)}
+.oline{min-height:46px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;border-bottom:2px dashed var(--line);padding-bottom:8px;margin-bottom:8px}
+.obank{display:flex;flex-wrap:wrap;gap:6px}
+.wchip{border:1.5px solid var(--line);background:var(--card);border-radius:10px;padding:6px 14px;min-height:40px;cursor:pointer;font-weight:600;line-height:1.2}
+.wchip.on{background:var(--co);border-color:var(--co);color:var(--coInk)}
+.dlg{display:grid;gap:10px;max-width:640px}
+.bub{display:grid;grid-template-columns:52px minmax(0,1fr) 40px;gap:10px;align-items:center;background:var(--panel);border-radius:16px 16px 16px 4px;padding:10px 12px;max-width:92%}
+.bub.me{justify-self:end;background:var(--tqBg);border-radius:16px 16px 4px 16px}
+.bub b{color:var(--co);font-size:14px}.bub.me b{color:var(--tq)}
+.bub .sp{width:40px;height:40px;border-radius:50%;border:0;background:var(--card);display:grid;place-items:center;cursor:pointer;color:var(--co)}
+.hid{color:var(--soft)}
+.spk{padding-left:24px;display:grid;gap:10px;font-size:18px;margin:0}
+.wta{width:100%;min-height:200px;margin:16px 0 8px;font:17px/1.6 Onest,sans-serif;padding:14px 16px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);resize:vertical}
+.model{background:var(--tqBg);border-color:transparent}
+.lfoot{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:28px;padding-top:18px;border-top:1px solid var(--line)}
+.lempty{background:var(--panel);border-radius:16px;padding:24px}.lempty p{color:var(--soft);max-width:60ch}
+@media(max-width:860px){.lwrap{grid-template-columns:minmax(0,1fr)}.lnavs{position:static;display:flex;overflow-x:auto;gap:6px;padding-bottom:4px}.lnav{flex:none;background:var(--panel)}.ltext{padding:18px;font-size:17px}.lex select{display:block;margin:6px 0 0;width:100%}}
+
+
+/* speech */
+.sn{border-radius:5px;transition:background .2s;cursor:pointer}
+.sn:hover{background:var(--panel)}
+.speaking{background:color-mix(in srgb,var(--tq) 22%,transparent)!important;box-shadow:0 0 0 3px color-mix(in srgb,var(--tq) 22%,transparent)}
+.bub.speaking{outline:2px solid var(--tq)}
+.ttsc{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 14px;font-size:15px}
+.ttsl{color:var(--soft);font-weight:600}
+.tb{width:36px;height:36px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);font-size:20px;font-weight:600;cursor:pointer;line-height:1;color:var(--ink)}
+.rlab{min-width:42px;text-align:center;font-weight:700;font-variant-numeric:tabular-nums}
+.vsel{font:15px Onest,sans-serif;min-height:36px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);padding:0 8px;max-width:220px}
+#ttsbar{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));transform:translate(-50%,140%);display:flex;align-items:center;gap:8px;background:#13246e;color:#fff;padding:8px 12px;border-radius:18px;box-shadow:0 10px 30px rgba(0,0,0,.25);z-index:40;transition:transform .25s;white-space:nowrap}
+#ttsbar.on{transform:translate(-50%,0)}
+#ttsbar .pb{width:44px;height:44px;border-radius:50%;border:0;background:#fff;color:#13246e;display:grid;place-items:center;cursor:pointer}
+#ttsbar .pb svg{width:20px;height:20px}
+#ttsbar .pb.st{background:rgba(255,255,255,.16);color:#fff}
+#ttsbar .tb{background:rgba(255,255,255,.12);border-color:transparent;color:#fff}
+#ttsbar .pos{opacity:.75;font-size:14px;font-variant-numeric:tabular-nums}
+#ttsbar .sp1{width:6px}
+
+/* quiz */
+.qz{max-width:680px}
+.qbar{display:flex;gap:6px;margin-bottom:20px}
+.qbar i{flex:1;height:6px;border-radius:9px;background:var(--line)}
+.qbar i.r{background:var(--tq)}.qbar i.w{background:var(--rd)}.qbar i.c{background:var(--co)}
+.qq{font-size:clamp(22px,3vw,28px);font-weight:700;margin:4px 0 20px;line-height:1.25}
+.qo{display:grid;gap:10px}
+.qo button{text-align:left;border:2px solid var(--line);background:var(--card);border-radius:14px;padding:14px 18px;cursor:pointer;font-size:17.5px;min-height:56px;display:flex;justify-content:space-between;gap:12px;align-items:center}
+.qo button:hover:not(:disabled){border-color:var(--co)}
+.qo button.r{border-color:var(--tq);background:var(--tqBg)}
+.qo button.w{border-color:var(--rd);background:var(--rdBg)}
+.qo button:disabled{cursor:default}
+.fb{margin:16px 0;font-weight:600;font-size:17px}
+.fb.r{color:var(--tq)}.fb.w{color:var(--rd)}
+.res{text-align:left}
+.res .big{font-size:64px;font-weight:700;color:var(--co);line-height:1}
+.res ul{padding-left:20px}
+.note{color:var(--soft);font-size:14.5px;margin-top:18px}
+.done-banner{margin-top:28px;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;background:var(--tqBg);border-radius:16px;padding:16px 20px}
+.done-banner p{margin:0;font-weight:600}
+.scrim{display:none}
+
+@media(max-width:980px){.player{grid-template-columns:minmax(0,1fr)}.plist{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:860px){
+ .app{grid-template-columns:minmax(0,1fr)}
+ .side{position:fixed;inset:0 auto 0 0;width:min(320px,86vw);z-index:20;transform:translateX(-105%);transition:transform .25s}
+ .side.open{transform:none}
+ .scrim.open{display:block;position:fixed;inset:0;background:rgba(10,14,30,.5);z-index:15}
+ .mbar{display:flex;align-items:center;justify-content:space-between;gap:12px;position:sticky;top:0;z-index:10;background:var(--side);color:#fff;padding:8px 12px}
+ .mbar button{background:rgba(255,255,255,.12);border:0;color:#fff;border-radius:10px;min-height:44px;padding:0 14px;font-weight:600;display:flex;gap:8px;align-items:center;cursor:pointer}
+ .ov{grid-template-columns:minmax(0,1fr)}
+ .pmain{grid-template-columns:minmax(0,1fr);justify-items:center;text-align:center}
+ .pinfo p{margin-inline:auto}.pinfo .row{justify-content:center}
+}
+@media(max-width:560px){.hwi{grid-template-columns:44px minmax(0,1fr)}.hwi .what{grid-column:2}.st{grid-template-columns:44px minmax(0,1fr)}.st .tm{grid-column:2;padding-top:0}.plist{grid-template-columns:minmax(0,1fr)}.ring{width:190px;height:190px}.ring svg{width:190px;height:190px}.tabs button{flex:1 1 0;padding:10px 4px;font-size:15px;gap:5px}.tabs .lg{display:none}.tabs .sh{display:inline}.head{align-items:flex-start}}
+@media(prefers-reduced-motion:reduce){.fc .in,.side{transition:none}}
+</style>
+</head>
+<body>
+<div class="mbar"><button id="menu" aria-label="Open the week list"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 4h14M2 9h14M2 14h14"/></svg>Weeks</button><span id="mprog"></span></div>
+<div class="scrim" id="scrim"></div>
+<div class="app">
+ <aside class="side" id="side" aria-label="Weeks"></aside>
+ <main id="main"></main>
+</div>
+<script>
+{
+const PH=[["Phase 1: Foundation","Weeks 1–8 · Turkish up to 30%"],["Phase 2: Function","Weeks 9–16 · 3 Turkish tokens"],["Phase 3: Fluency","Weeks 17–24 · English only"]];
+const W=[
+{t:"Introducing yourself",c:"Introduce yourself and your job in 1 minute.",g:"to be, pronouns and word order",en:["I am · you are · he / she / it is · we / they are","Word order: subject + verb + object: I study English.","he = a man · she = a woman · it = a thing or an animal"],tr:"Türkçede 'o' hem he, hem she, hem de it demek. İngilizcede ayırmalısın. Ayrıca Türkçede fiil sondadır; İngilizcede özne + fiil + nesne: 'I English study' değil, 'I study English'.",ex:["I am 27 and I live in Izmir.","My manager is a man. He is from Denizli.","My dog is Sheila. She is very clever."],v:[["name","isim"],["job","iş, meslek"],["colleague","iş arkadaşı"],["manager","müdür"],["company","şirket"],["office","ofis"]],mp:"Fill in am / is / are in 10 sentences. Put 10 mixed-up sentences in the right order (English / study / I).",ms:"Introduce yourself in 1 minute: name, age, city, job, company. Then answer 5 questions from the teacher.",tl:"Listen to 3 short self-introductions (ELLLO, beginner). Note each person's name, job and city.",ts:"Role-play: your first day at a new job. Meet a colleague and introduce your manager (he or she).",p:"The /h/ in he, her, hello. Short forms: I'm, she's, it's.",h:["Voice note (30 sec): introduce yourself.","Voice note: describe one colleague: name, job, he or she.","Write 6 sentences about yourself and your family."],q:[["My boss is a woman. ___ is very kind.",["He","She","It"],1],["They ___ my colleagues.",["is","am","are"],2],["Which order is correct?",["I English study.","I study English.","Study I English."],1],["___ you from Istanbul?",["Is","Are","Am"],1],["The office is new. ___ is big.",["He","She","It"],2]]},
+{t:"Daily routine",c:"Describe a normal workday.",g:"present simple with do / does",en:["Use it for habits and facts: I start work at 9.","he / she / it + -s: she works, he goes, it finishes.","Questions and negatives with do / does: Do you work on Saturday? She doesn't drive."],tr:"Geniş zaman gibi (çalışırım). he / she / it ile fiile -s eklenir. Soruda do / does gerekir: 'You work here?' değil, 'Do you work here?'",ex:["I get up at 7 and start work at 9.","My manager drinks a lot of coffee.","Does she work on Fridays? No, she doesn't."],v:[["get up","kalkmak"],["start","başlamak"],["finish","bitirmek"],["have lunch","öğle yemeği yemek"],["go home","eve gitmek"],["usually","genellikle"]],mp:"Write 10 sentences about your real workday. Change 5 into he / she and 5 into questions.",ms:"Describe your normal workday from morning to evening (2 minutes). The teacher asks follow-up questions.",tl:"Watch a short 'day in the life' video (BBC Learning English). Put the activities in order.",ts:"Interview each other: 8 do / does questions about daily routines.",p:"The -s ending: works /s/, goes /z/, finishes /ɪz/.",h:["Voice note: what time do you get up, start and finish work?","Voice note: describe a family member's day with he / she + -s.","Write 8 sentences: 'My typical Monday'."],q:[["She ___ work at 9.",["start","starts","starting"],1],["___ he drive to work?",["Do","Does","Is"],1],["I ___ work on Sundays.",["don't","doesn't","not"],0],["Which is correct?",["You work here?","Do you work here?","Are you work here?"],1],["My manager ___ coffee every morning.",["drink","drinks","is drink"],1]]},
+{t:"My workplace",c:"Describe your office and your team.",g:"there is / there are, a / an, plurals",en:["there is + one thing: There is a printer.","there are + more than one: There are two meeting rooms.","a + consonant sound (a desk) · an + vowel sound (an office, an hour)","number + plural: three computers, two colleagues"],tr:"Türkçede 'a / an' yok ve sayıdan sonra çoğul eki kullanılmaz (üç bilgisayar). İngilizcede tersi: three computers. 'Var' = there is / there are.",ex:["There is a kitchen on the second floor.","There are twelve people in my team.","I have an email from a customer."],v:[["desk","masa"],["meeting room","toplantı odası"],["printer","yazıcı"],["floor","kat"],["team","ekip"],["customer","müşteri"]],mp:"Describe a photo of an office in 10 sentences with there is / there are. Add a or an to 15 nouns.",ms:"Describe your workplace so the teacher can draw it: rooms, people, things.",tl:"Listen to someone describe their office. Mark 8 sentences true or false.",ts:"Camera tour: walk around your room or office and describe what you see.",p:"Plural endings: desks /s/, rooms /z/, offices /ɪz/.",h:["Voice note: what is there in your office?","Voice note: describe your team: how many people, what they do.","Write 8 sentences: 'My workplace'."],q:[["There ___ two printers.",["is","are","be"],1],["I have ___ meeting at 3.",["a","an","—"],0],["She is ___ engineer.",["a","an","the"],1],["There are five ___ in my team.",["person","people","peoples"],1],["Which is correct?",["I have three colleague.","I have three colleagues.","I have three a colleague."],1]]},
+{t:"Likes and habits",c:"Talk about your free time and how often you do things.",g:"adverbs of frequency, like + -ing, articles",en:["always · usually · often · sometimes · rarely · never","Before the main verb: I usually walk to work.","After be: She is always on time.","like / love / hate + -ing: I like reading."],tr:"Sıklık zarfları ana fiilden önce, 'be' fiilinden sonra gelir. Genel konularda 'the' kullanılmaz: 'Hayat zor' = Life is hard ('The life is hard' değil).",ex:["I usually watch basketball on Sundays.","He is never late.","I love walking Sheila, but I hate cleaning."],v:[["free time","boş zaman"],["hobby","hobi"],["weekend","hafta sonu"],["enjoy","keyif almak"],["rarely","nadiren"],["never","asla, hiç"]],mp:"Put the adverb in the right place in 10 sentences. Compare general and specific: 'Coffee is…' vs 'The coffee here is…'.",ms:"Free-time survey: answer 10 'How often do you…?' questions with full sentences.",tl:"Listen to a short podcast clip about hobbies (6 Minute English). Note 3 hobbies and how often.",ts:"Find 3 things you both like and 3 things you both don't like.",p:"Word stress: SOMEtimes, USually, NEVer, ALways.",h:["Voice note: what do you do at the weekend?","Voice note: something you love and something you hate, and why.","Write 8 sentences: 'My free time'."],q:[["Which is correct?",["I go usually to the gym.","I usually go to the gym.","Usually I go the gym."],1],["She ___ late.",["always is","is always","always"],1],["___ is important for health.",["The sleep","Sleep","A sleep"],1],["I like ___ books.",["read","reading","to reading"],1],["'Never' means:",["every time","sometimes","at no time"],2]]},
+{t:"Asking for help",c:"Ask colleagues questions politely.",g:"Wh-questions and can / can't",en:["Question word + do / does + subject + verb: Where do you work?","With be: Where is the meeting?","can / can't + verb, no 'to': Can you help me? I can't open the file.","Polite start: Excuse me, can you…?"],tr:"Türkçede soru '-mi' ekiyle yapılır, İngilizcede kelimelerin yeri değişir: 'Where you work?' yanlış, 'Where do you work?' doğru. can = -ebilmek; can'den sonra 'to' gelmez.",ex:["Excuse me, where is the printer?","How do I send this file?","Can you show me, please?"],v:[["help","yardım etmek"],["ask","sormak"],["explain","açıklamak"],["file","dosya"],["password","şifre"],["problem","sorun"]],mp:"Make questions for 10 answers (She works in sales → Where does she work?). Say what you can and can't do.",ms:"Problem cards: you have a work problem (no password, broken printer). Ask the teacher for help politely.",tl:"Listen to short office dialogues. Write the question each person asks.",ts:"Role-play: a new employee asks 8 questions about the company.",p:"Intonation: Wh-questions go down at the end; yes / no questions go up.",h:["Voice note: 5 questions you would ask a new colleague.","Voice note: what can you do well, and what can't you do yet?","Write a short message asking a colleague for help (5–6 sentences)."],q:[["Where ___ she work?",["do","does","is"],1],["Can you ___ me?",["help","to help","helping"],0],["Which is correct?",["What time the meeting starts?","What time does the meeting start?","What time does the meeting starts?"],1],["I ___ open this file.",["can't","don't can","not can"],0],["Which is most polite?",["Give me the file.","Excuse me, can you send me the file, please?","File, please."],1]]},
+{t:"Time and plans",c:"Arrange a meeting time.",g:"in / on / at and telling the time",en:["at + time: at 9 o'clock, at noon","on + day or date: on Monday, on 5 May","in + month, year, part of the day: in June, in 2026, in the morning","go home, without 'to'"],tr:"Türkçede '-de / -da' hepsini karşılar; İngilizcede üç farklı edat var. 'Go to home' değil, 'go home'.",ex:["The meeting is on Tuesday at 10.","I'm free in the afternoon.","Let's meet at half past two."],v:[["appointment","randevu"],["schedule","program"],["free","müsait"],["busy","meşgul"],["half past","buçuk"],["quarter","çeyrek"]],mp:"Fill 15 gaps with in / on / at. Read 10 clock times aloud.",ms:"Calendar game: you both have a busy week. Find a time to meet.",tl:"Listen to phone messages. Write the day and time of each appointment.",ts:"Role-play: move a meeting with a client to another day.",p:"Numbers: thirTEEN vs THIRty, fifTEEN vs FIFty.",h:["Voice note: your schedule for tomorrow, with times.","Voice note: invite a friend for coffee; suggest a day and time.","Write an email to arrange a meeting (6 sentences)."],q:[["The meeting is ___ Monday.",["in","on","at"],1],["I start work ___ 9 o'clock.",["in","on","at"],2],["My birthday is ___ June.",["in","on","at"],0],["Which is correct?",["I go to home at 6.","I go home at 6.","I go at home at 6."],1],["2:30 is:",["half past two","half to two","two and half"],0]]},
+{t:"What's happening now",c:"Say what you are working on this week.",g:"present continuous vs present simple",en:["am / is / are + verb-ing for now: I am writing a report.","present simple for habits: I write reports every week.","Time words: now, at the moment, this week · every day, usually"],tr:"'-yor' şu an için: I am working. Alışkanlık için geniş zaman: I work. Türkçede 'çalışıyorum' ikisi için de kullanılabilir; İngilizcede ayrılır.",ex:["I'm working on a new project this week.","She usually works from home, but today she is working in the office.","What are you doing right now?"],v:[["project","proje"],["report","rapor"],["deadline","son tarih"],["at the moment","şu anda"],["this week","bu hafta"],["work on","üzerinde çalışmak"]],mp:"Choose simple or continuous in 15 sentences. Describe 5 pictures of people at work.",ms:"Status update: what are you working on this week? What do you usually do?",tl:"Listen to a phone call. What is each person doing now?",ts:"Guess the action: one person mimes, the other asks 'Are you …-ing?'",p:"The -ing ending /ɪŋ/: no hard 'g' at the end.",h:["Voice note: what are you doing now, and what do you usually do at this time?","Voice note: a weekly update with 3 things you are working on.","Write a short weekly update to your manager (6–8 sentences)."],q:[["Look! It ___.",["rains","is raining","rain"],1],["I ___ coffee every morning.",["drink","am drinking","drinking"],0],["What ___ right now?",["do you do","are you doing","you doing"],1],["She ___ on a new project this week.",["works","is working","work"],1],["Which word goes with the present simple?",["now","at the moment","usually"],2]]},
+{cp:1,t:"Checkpoint 1",c:"Hold a 5-minute conversation about yourself and your work.",g:"review of weeks 1–7",en:["be, pronouns and word order","present simple and do / does questions","there is / are, a / an, plurals","frequency adverbs, in / on / at, can","present continuous vs simple"],tr:"Bu hafta yeni konu yok. Amaç: ilk günkü kaydınla karşılaştırmak ve eksikleri görmek.",ex:[],v:[["review","tekrar"],["test","sınav"],["progress","ilerleme"],["mistake","hata"],["improve","gelişmek"],["goal","hedef"]],mp:"Mixed exercises on the 3 weakest points from the error log.",ms:"Recorded 5-minute conversation: yourself, your job, your routine, your workplace, what you are working on now.",tl:"Written test (45 min): grammar, vocabulary, reading and a short paragraph.",ts:"Listen to the day-1 recording and today's recording together. Set 2 goals for phase 2.",p:"Review the 3 sounds from the error log.",h:["Voice note: what is easier now than in week 1?","Voice note: your 2 goals for the next weeks.","Write a short paragraph: 'What I learned in 8 weeks'."],q:[["He ___ from Ankara.",["are","is","am"],1],["There ___ a problem with my computer.",["is","are","be"],0],["___ you usually work late?",["Are","Do","Does"],1],["Sorry, I ___ talk now. I'm driving.",["can't","don't","am not"],0],["She ___ a report at the moment.",["writes","is writing","write"],1]]},
+{t:"Last weekend",c:"Say what you did.",g:"past simple (regular verbs) and was / were",en:["Regular verbs + -ed: work → worked, visit → visited","was / were: I was tired. They were at home.","Questions and negatives with did + base verb: Did you watch it? I didn't watch it."],tr:"'-di' geçmiş zamanı. did kullanınca fiil yalın kalır: 'Did you watched' yanlış, 'Did you watch' doğru.",ex:["I visited my parents in Denizli on Saturday.","We were at a café on Sunday.","Did you relax? Yes, I did."],v:[["yesterday","dün"],["last weekend","geçen hafta sonu"],["visit","ziyaret etmek"],["relax","dinlenmek"],["stay","kalmak"],["tired","yorgun"]],mp:"Write the -ed form of 20 verbs. Change 10 present sentences into the past.",ms:"Tell the teacher about your weekend; answer 'Did you…?' questions.",tl:"Listen to two people talk about their weekend. Mark true or false.",ts:"Weekend interview: ask the teacher 8 past-tense questions.",p:"-ed sounds: worked /t/, played /d/, visited /ɪd/.",h:["Voice note: what did you do yesterday?","Voice note: your best weekend this year.","Write 80–100 words: 'My last weekend'."],q:[["I ___ my parents last Saturday.",["visit","visited","visiting"],1],["___ you watch the match?",["Do","Did","Were"],1],["She didn't ___ late.",["worked","work","works"],1],["We ___ very tired yesterday.",["was","were","are"],1],["'Visited' ends with the sound:",["/t/","/d/","/ɪd/"],2]]},
+{t:"A story from work",c:"Tell a short story about something that happened at work.",g:"past simple (irregular verbs) and story words",en:["Common irregular verbs: go–went, have–had, see–saw, take–took, make–made, get–got, say–said, come–came","Story words: first, then, after that, suddenly, finally","ago for past time: two days ago"],tr:"Düzensiz fiilleri ezberlemek gerekiyor; her hafta 10 tane. 'ago' = önce: iki gün önce = two days ago.",ex:["Last week a customer came to the office.","First he was angry, then I explained the problem.","Finally, he said thank you and left."],v:[["suddenly","aniden"],["finally","sonunda"],["happen","olmak (olay)"],["angry","kızgın"],["solve","çözmek"],["ago","önce"]],mp:"Irregular verb memory game (30 verbs). Put a mixed-up story in the right order.",ms:"Tell a real story from your work, a good or a bad day, in 2 minutes.",tl:"Listen to a short story and retell it in your own words.",ts:"Story chain: build a story together, one sentence each, using story words.",p:"Linking words together: went out, came in, got up.",h:["Voice note: tell something funny or strange that happened to you.","Voice note: retell a film or series episode you watched.","Write 100 words: 'A difficult day at work'."],q:[["The past of 'go' is:",["goed","went","gone"],1],["I ___ a problem yesterday.",["have","had","haved"],1],["She left the office two hours ___.",["before","ago","last"],1],["First I called him, ___ I sent an email.",["then","finally","ago"],0],["He ___ thank you and left.",["said","sayed","says"],0]]},
+{t:"Phone and video calls",c:"Answer a call and take a message.",g:"polite requests with could / would",en:["Could you…? = a polite request: Could you repeat that, please?","Would you like…? = an offer · I'd like… = I want, politely","Phone phrases: This is … from …, Can I speak to…?, Can I take a message?, I'll call you back."],tr:"Could ve would kibarlık gösterir. 'I want' kaba gelebilir; 'I'd like' kullan. Anlamadığında 'Sorry, could you say that again?' de: bu hata değil, normal.",ex:["Hello, this is Irem from ABC. Could I speak to Mr Brown?","I'm sorry, he's in a meeting. Can I take a message?","Could you speak more slowly, please?"],v:[["call back","geri aramak"],["take a message","mesaj almak"],["hold on","bekleyin"],["available","müsait"],["speak up","daha yüksek sesle konuşmak"],["spell","harf harf söylemek"]],mp:"Make 10 direct requests polite. Spell names and email addresses with the alphabet.",ms:"Role-play 3 calls: a client calls and you take a message; you call to change a meeting; a bad connection.",tl:"Listen to voicemails. Write who called, why, and the phone number.",ts:"Video call simulation: 10 minutes, cameras on, a mock call with a 'client'.",p:"The alphabet (E, I, A are often mixed up) and email words: at, dot, underscore.",h:["Voice note: leave a voicemail as if the teacher is a client.","Voice note: spell your full name and your email address.","Write a phone message for a colleague: who called, why, when to call back."],q:[["Which is most polite?",["Repeat!","Could you repeat that, please?","You repeat?"],1],["I ___ like a coffee, please.",["would","am","do"],0],["Can I take a ___?",["message","note-message","call"],0],["He isn't here. I'll ask him to call you ___.",["again","back","return"],1],["'@' in an email is said:",["at","and","dot"],0]]},
+{cp:1,t:"3-month review",c:"See your progress and decide on the second half.",g:"review of the past simple and polite phrases",en:["past simple, regular and irregular","questions with did","polite requests and phone phrases","compare the day-1 recording with today"],tr:"3 ay tamamlandı. Kayıtları karşılaştır: ne değişti? Sonra birlikte karar veriyoruz: ikinci yarıya devam.",ex:[],v:[["confident","kendinden emin"],["fluent","akıcı"],["practise","pratik yapmak"],["compare","karşılaştırmak"],["decide","karar vermek"],["continue","devam etmek"]],mp:"Mixed review: past simple, questions, polite phrases.",ms:"Recorded 10-minute conversation: your job, a story from work, a mock phone call.",tl:"Play the day-1, week-8 and today's recordings. Note 3 differences yourself.",ts:"Honest review: what works, what to change. Decide together to continue to weeks 13–24.",p:"Your top 3 pronunciation points from the error log.",h:["Voice note: how do you feel about your English now?","Voice note: one thing you want to do in English by week 24.","Write 100 words: 'My English 3 months ago and now'."],q:[["Yesterday I ___ to the bank.",["go","went","goes"],1],["Did she ___ the email?",["send","sent","sends"],0],["Could you ___ more slowly?",["speak","to speak","speaking"],0],["There ___ many people at the meeting yesterday.",["was","were","are"],1],["I'm ___ a new project at the moment.",["work on","working on","worked on"],1]]},
+{t:"Experience",c:"Talk about your experience and skills.",g:"present perfect with ever / never",en:["have / has + past participle: I have worked in sales.","Life experience, no exact time: Have you ever been to London? I have never flown.","Exact time → past simple: I went to London in 2022."],tr:"Türkçede tam karşılığı yok. Zaman belli değilse (hayatta, şimdiye kadar) present perfect; zaman belliyse (dün, 2022'de) geçmiş zaman. ever = hiç (soruda), never = hiç / asla.",ex:["I have worked with international customers.","Have you ever used Excel? Yes, I have.","I've never been to England, but I went to Germany last year."],v:[["experience","deneyim"],["skill","beceri"],["ever","hiç (soruda)"],["been to","-e gitmiş olmak"],["abroad","yurt dışı"],["manage","yönetmek"]],mp:"Past participles of 20 verbs. Choose present perfect or past simple in 15 sentences.",ms:"'Have you ever…?' game: 10 questions each, with follow-ups: When? How was it?",tl:"Watch a job interview clip. What experience does the candidate have?",ts:"Mock job interview: talk about your experience and skills.",p:"Short forms: I've, she's, haven't.",h:["Voice note: 3 things you have done and 3 things you have never done.","Voice note: describe your work experience.","Write 100 words: a short professional profile, like on LinkedIn."],q:[["___ you ever been to London?",["Did","Have","Are"],1],["I ___ to Germany last year.",["have gone","went","have went"],1],["She has ___ in sales for years.",["work","worked","working"],1],["I have ___ eaten sushi.",["ever","never","yet"],1],["We ___ this program before.",["have used","has used","have use"],0]]},
+{t:"Changes",c:"Say how long you have lived or worked somewhere.",g:"present perfect with for / since",en:["for + a period: for two years, for six months","since + a starting point: since 2021, since March","I have worked here for 2 years (and I still work here)."],tr:"Türkçedeki '...dır' yapısı: 'İki yıldır burada çalışıyorum' = I have worked here for two years. 'I am working here since 2 years' yanlış.",ex:["My family has lived in Denizli for many years.","She has been my manager for six months.","How long have you known him?"],v:[["how long","ne kadar zamandır"],["since","-den beri"],["for","süresince"],["change","değişmek"],["move","taşınmak"],["still","hâlâ"]],mp:"for or since: 20 items. Transform: 'I started in 2022' → 'I have worked here since 2022'.",ms:"A timeline of your life: say how long you have lived, worked and known people.",tl:"Listen to people describing changes in their lives. Note how long for each.",ts:"'How long have you…?' interview: 10 questions.",p:"Weak 'have' /əv/ in 'How long have you…?'",h:["Voice note: how long have you lived in your city and worked at your job?","Voice note: something that has changed in your life recently.","Write 120 words: 'How my life has changed in 5 years'."],q:[["I have worked here ___ 2022.",["for","since","from"],1],["She has been my manager ___ six months.",["for","since","ago"],0],["Which is correct?",["I am here since two years.","I have been here for two years.","I am here for two years since."],1],["How long ___ you known her?",["do","have","are"],1],["We moved here three years ___.",["for","since","ago"],2]]},
+{t:"Plans and the future",c:"Talk about next week's work and your plans.",g:"will, going to and the present continuous for plans",en:["going to = a plan made before: I'm going to visit the client on Friday.","will = a decision now, a promise or a prediction: I'll send it today.","present continuous for fixed arrangements: I'm meeting him at 3."],tr:"Türkçedeki '-ecek' hepsini karşılar. Önceden yapılmış plan → going to. Şu an verilen karar veya söz → will: 'Telefon çalıyor, ben bakarım' = I'll get it.",ex:["Next month I'm going to start a training course.","Don't worry, I'll call him now.","I think it will be a busy week."],v:[["plan","plan"],["next week","gelecek hafta"],["tomorrow","yarın"],["promise","söz vermek"],["probably","muhtemelen"],["arrange","ayarlamak"]],mp:"will or going to in 15 sentences. Make promises for 5 situations.",ms:"Plan next week at work with the teacher: what are you going to do each day?",tl:"Listen to a team meeting about plans. Who is going to do what?",ts:"Predictions: what will happen in your city, your job and your life in 5 years?",p:"going to → 'gonna' in fast speech: understand it, no need to say it.",h:["Voice note: your plans for the weekend.","Voice note: 3 predictions for next year.","Write 120 words: 'My plans for next year'."],q:[["The phone is ringing. '___ answer it!'",["I'm going to","I'll","I"],1],["We ___ visit the client next Friday. It's in the calendar.",["will","are going to","go to"],1],["I think it ___ rain tomorrow.",["will","is","going"],0],["I promise I ___ send it today.",["will","am going","going to"],0],["I'm ___ my manager at 3 pm.",["meet","meeting","met"],1]]},
+{cp:1,t:"Checkpoint 2",c:"Handle a work call and write a short email.",g:"review of weeks 9–15",en:["past simple and stories","present perfect, ever / never, for / since","will and going to","phone and email phrases"],tr:"Bu hafta değerlendirme var: sahte bir iş görüşmesi ve kısa bir e-posta. Bundan sonra derste Türkçe yok.",ex:[],v:[["feedback","geri bildirim"],["strength","güçlü yön"],["weakness","zayıf yön"],["result","sonuç"],["score","puan"],["next step","sonraki adım"]],mp:"Mixed review of the weakest points from the error log.",ms:"Recorded mock work call (8 min) and a 5-minute talk about your experience.",tl:"Written test (45 min), including a 100-word email.",ts:"Feedback and goals for phase 3. From now on: English only in sessions.",p:"Review the sounds from the error log.",h:["Voice note: what are you proud of so far?","Voice note: your goals for the last 8 weeks.","Write a 120-word email to a client confirming a meeting."],q:[["I ___ here since January.",["work","have worked","worked"],1],["Last year she ___ to Spain.",["has gone","went","goes"],1],["We ___ launch the product next month. It's planned.",["will","are going to","have"],1],["Could you ___ me back later?",["call","calling","called"],0],["Have you ___ met him?",["ever","since","ago"],0]]},
+{t:"Emails",c:"Write a clear work email.",g:"formal and informal register",en:["Formal: Dear Mr Smith, · I am writing to… · Could you please… · Kind regards,","Informal: Hi Ali, · Just a quick note… · Can you…? · Thanks! · Best,","Structure: greeting → reason → details → action → closing"],tr:"İngilizce e-postalar Türkçeye göre daha kısa ve doğrudandır. Resmi e-postada kısaltma kullanma: I'm değil, I am.",ex:["Dear Ms Taylor, I am writing to confirm our meeting on Friday.","Please find the report attached.","Hi Can, can you send me the file? Thanks!"],v:[["attached","ekte"],["confirm","onaylamak"],["request","talep"],["reply","cevap vermek"],["regarding","hakkında"],["as soon as possible","en kısa sürede"]],mp:"Sort 20 phrases into formal and informal. Rewrite an informal email formally.",ms:"Say out loud what an email will say before writing it, then write it together.",tl:"Read 3 work emails. Answer: who, what, and what action is needed?",ts:"Discuss when you write formally or informally at your job. Read an email aloud to a 'colleague'.",p:"Reading aloud: pause at commas and full stops.",h:["Voice note: summarise an email you received this week, in English.","Voice note: explain the structure of a good email.","Write 2 emails: a formal one to a client and an informal one to a colleague."],q:[["Formal greeting:",["Hey!","Dear Mr Smith,","Yo Smith"],1],["Please find the report ___.",["attach","attached","attaching"],1],["Formal closing:",["Kind regards,","See ya,","Bye bye"],0],["I am writing ___ confirm our meeting.",["for","to","that"],1],["In a formal email it is better to write:",["I'm","I am","Im"],1]]},
+{t:"Comparing options",c:"Compare two options and recommend one.",g:"comparatives and superlatives",en:["Short adjectives: cheap → cheaper → the cheapest","Long adjectives: expensive → more expensive → the most expensive","Irregular: good → better → the best · bad → worse → the worst","than = -den daha: A is faster than B."],tr:"Türkçede 'daha' ve 'en' ayrı kelimedir; İngilizcede kısa sıfatlara -er / -est eklenir. 'More cheaper' yanlış.",ex:["The new system is faster than the old one.","This is the most expensive option.","Option B is better because it is cheaper."],v:[["option","seçenek"],["cheap","ucuz"],["expensive","pahalı"],["quality","kalite"],["recommend","tavsiye etmek"],["price","fiyat"]],mp:"Form 20 comparatives and superlatives. Correct 10 mistakes like 'more cheaper'.",ms:"Compare two products, phones or offers and recommend one.",tl:"Listen to a customer comparing options. Which does she choose, and why?",ts:"Decision meeting: choose one of 3 suppliers using a small table of prices and quality.",p:"Weak 'than' /ðən/ and the /ð/ sound.",h:["Voice note: compare your city with another city.","Voice note: recommend the best café you know, and say why.","Write 120 words comparing two options and recommending one."],q:[["This phone is ___ than that one.",["cheap","cheaper","more cheaper"],1],["It's the ___ hotel in the city.",["expensivest","most expensive","more expensive"],1],["The comparative of 'good' is:",["gooder","better","best"],1],["Option A is faster ___ option B.",["that","than","then"],1],["This is the ___ day of the year!",["bad","worse","worst"],2]]},
+{t:"Problems and solutions",c:"Explain a problem and suggest a fix.",g:"should, have to, must, don't have to",en:["should = advice: You should talk to IT.","must / have to = necessary: We have to finish today.","don't have to = not necessary · mustn't = not allowed","Problem language: The problem is… · It doesn't work. · What if we…?"],tr:"should = '-sen iyi olur' (tavsiye). have to = '-mak zorunda'. Dikkat: don't have to = gerek yok; mustn't = yasak.",ex:["The printer doesn't work. You should call IT.","We have to send the order by Friday.","You don't have to come. It's optional."],v:[["issue","sorun"],["solution","çözüm"],["fix","düzeltmek"],["delay","gecikme"],["urgent","acil"],["suggest","önermek"]],mp:"Choose should / have to / don't have to / mustn't in 15 sentences. Give advice for 8 problems.",ms:"Problem cards from your real job: explain the problem and suggest a solution.",tl:"Listen to a customer complaint. What is the problem, and what is the solution?",ts:"Role-play: handle an unhappy customer politely.",p:"Sentence stress: the PRINTER doesn't WORK.",h:["Voice note: a problem at work and how you solved it.","Voice note: give a new colleague 5 tips starting 'You should…'.","Write 120 words: an email explaining a delay and the solution."],q:[["You ___ see a doctor. (advice)",["should","have","must to"],0],["We ___ finish this today. The deadline is tonight.",["should","have to","don't have to"],1],["You ___ come to the party. It's optional.",["mustn't","don't have to","have to"],1],["You ___ smoke here. It's forbidden.",["mustn't","don't have to","should"],0],["Should I ___ him?",["call","to call","calling"],0]]},
+{t:"Opinions",c:"Give and defend an opinion politely.",g:"opinion, agreeing and disagreeing phrases",en:["Giving: I think… · In my opinion… · I'm not sure, but…","Agreeing: I agree. · That's true. · Exactly.","Disagreeing politely: I see your point, but… · I'm not sure I agree."],tr:"İngilizcede doğrudan 'No, wrong' demek kaba olabilir. Önce karşı tarafı kabul et, sonra fikrini söyle: 'I see your point, but…'",ex:["In my opinion, working from home is more productive.","I see your point, but I think the price is too high.","That's true, but we also need to think about quality."],v:[["opinion","fikir"],["agree","katılmak"],["disagree","katılmamak"],["point","görüş"],["reason","sebep"],["advantage","avantaj"]],mp:"Sort 20 phrases into giving, agreeing and disagreeing. Rewrite 8 rude answers politely.",ms:"Mini-debates on 3 topics (working from home, social media, a 4-day work week), 3 minutes each.",tl:"Listen to a discussion. Does each speaker agree or disagree?",ts:"Opinion meeting: give and defend a view, and disagree with the teacher politely twice.",p:"Polite intonation: 'I see your point, but…'",h:["Voice note: your opinion on a news topic this week.","Voice note: argue for the opposite of your own opinion.","Write 150 words: 'Is working from home better?'"],q:[["Polite disagreement:",["You are wrong.","I see your point, but I don't agree.","No."],1],["In my ___, it's too expensive.",["opinion","think","idea of"],0],["I ___ with you.",["am agree","agree","agreeing"],1],["Which shows agreement?",["Exactly.","I'm not sure.","I don't think so."],0],["I think it ___ a good idea.",["is","does","are"],0]]},
+{t:"Meetings",c:"Take part in a short meeting.",g:"first conditional and meeting phrases",en:["If + present simple, will + verb: If we start now, we will finish on time.","No 'will' after if: If it rains (not 'if it will rain').","Meeting phrases: Can I add something? · Sorry to interrupt… · Let's move on. · To sum up…"],tr:"Türkçedeki 'eğer … -rse, … -ecek' yapısı. İngilizcede if'ten sonra will gelmez: 'If you will send' yanlış, 'If you send' doğru.",ex:["If the client agrees, we will start next week.","Sorry to interrupt, can I add something?","To sum up, we need more time."],v:[["agenda","gündem"],["interrupt","sözünü kesmek"],["sum up","özetlemek"],["action point","yapılacak iş"],["discuss","tartışmak"],["attend","katılmak"]],mp:"Complete 15 if-sentences. Match meeting phrases to situations.",ms:"Conditional chain: If I get a raise, I'll… → If I…, I'll…",tl:"Listen to a short meeting. List the action points.",ts:"Lead a 10-minute meeting with an agenda; the teacher sometimes interrupts.",p:"Short forms: I'll, we'll, it'll.",h:["Voice note: 5 'If…, I will…' sentences about your job.","Voice note: summarise a real meeting you attended (To sum up…).","Write 150 words: meeting notes with 3 action points."],q:[["If it ___, we will stay inside.",["rains","will rain","rain"],0],["If you send it today, I ___ it tomorrow.",["check","will check","checked"],1],["A polite way to speak in a meeting:",["Stop talking.","Sorry to interrupt, can I add something?","Me now."],1],["To ___ up, we need more time.",["sum","some","summary"],0],["If we ___ now, we'll finish on time.",["start","will start","started"],0]]},
+{t:"Presenting",c:"Give a 3-minute presentation about your work.",g:"linking words and presentation structure",en:["Structure: Today I'm going to talk about… · First… · Then… · Finally…","Linkers: because (reason) · so (result) · however (contrast) · for example","Ending: To sum up… · Any questions?"],tr:"because = sebep (-dığı için), so = sonuç (bu yüzden), however = karşıtlık (ancak). Sunumda kısa cümleler kullan.",ex:["Today I'm going to talk about our new process.","Sales went up, so we hired two people.","The price is good. However, delivery is slow."],v:[["presentation","sunum"],["slide","slayt"],["increase","artmak"],["decrease","azalmak"],["however","ancak"],["for example","örneğin"]],mp:"Join 15 sentence pairs with because / so / however. Order a mixed-up presentation.",ms:"1-minute mini-presentations on easy topics, using the structure words.",tl:"Watch a short talk. Write its structure: introduction, 3 points, ending.",ts:"Give a 3-minute presentation about your job or company and answer 3 questions.",p:"Pausing and slowing down: one idea per breath.",h:["Voice note: practise the first minute of your presentation.","Voice note: record the full 3-minute presentation.","Write the script for your 3-minute presentation (150 words)."],q:[["Sales went up, ___ we hired more people.",["because","so","however"],1],["I was late ___ the traffic was bad.",["because","so","however"],0],["The price is low. ___, the quality is not good.",["So","Because","However"],2],["A good opening:",["Today I'm going to talk about…","Finally…","Any questions?"],0],["'Decrease' means:",["go up","go down","stay the same"],1]]},
+{t:"Small talk",c:"Keep a 10-minute casual conversation going.",g:"follow-up questions and reactions",en:["Easy topics: the weekend, weather, travel, food, work in general","Keep it going with follow-up questions: Really? How was it? What did you like?","React: That sounds great! · Oh no! · Me too. · Really?"],tr:"Small talk İngilizce iş hayatında çok önemli. Tek kelimeyle cevap verme ('Yes.'). Bir bilgi ekle ve soru sor: 'Yes, I went to Bodrum. Have you been there?'",ex:["How was your weekend? Great, I took Sheila to the beach. What about you?","Oh really? Where did you go?","That sounds lovely!"],v:[["weather","hava durumu"],["trip","gezi"],["follow-up question","devam sorusu"],["by the way","bu arada"],["what about you?","ya sen?"],["sound (great)","(harika) görünmek, gelmek"]],mp:"Turn 10 short answers into long answers with a question. Match reactions to news.",ms:"Coffee-break simulation: 10 minutes of small talk; ask at least 8 questions.",tl:"Listen to small talk. Note the follow-up questions the speakers use.",ts:"Small talk with a 'new foreign colleague' (the teacher plays a stranger), 10 minutes.",p:"Showing interest with intonation: Really? That's great!",h:["Voice note: tell the teacher about your week and ask 3 questions.","Language exchange: a 10-minute chat with a stranger (Tandem or HelloTalk), then report back.","Write 150 words: a Monday-morning chat between two colleagues."],q:[["Best answer to 'How was your weekend?':",["Good.","Good, thanks. I visited my family. How about you?","Weekend."],1],["A good follow-up to 'I went to Italy.':",["Okay.","Really? How was it?","Me no."],1],["That ___ great!",["sounds","listens","hears"],0],["By the ___, did you see the email?",["way","road","time"],0],["Reaction to bad news:",["Oh no, I'm sorry to hear that.","Great!","Me too!"],0]]},
+{cp:1,t:"Final checkpoint",c:"Hold a 15-minute interview-style conversation.",g:"review of all 23 weeks",en:["all grammar from weeks 1–23","speaking: a 15-minute interview-style conversation","compare the day-1, week-12 and final recordings"],tr:"Son değerlendirme: 24 hafta tamamlandı. Kayıtları dinle ve gururlan. Sonraki adımı birlikte planlıyoruz.",ex:[],v:[["achieve","başarmak"],["proud","gururlu"],["celebrate","kutlamak"],["level","seviye"],["certificate","sertifika"],["future","gelecek"]],mp:"Final review of the error log: the top 10 mistakes.",ms:"Recorded 15-minute interview-style conversation: job, experience, a story, opinions, plans.",tl:"Final written test (45 min) with a 150-word email or essay.",ts:"Listen to all the recordings together. Plan the next step: extension, an exam, or a self-study routine.",p:"Final pronunciation check with the 5-point rubric.",h:["Voice note: what was the hardest part, and how did you beat it?","Voice note: your plan to keep your English alive after the course.","Write 150 words: 'What I can do in English now'."],q:[["I have lived here ___ 2019.",["for","since","ago"],1],["If she ___ tomorrow, I'll tell her.",["comes","will come","came"],0],["This is the ___ option.",["best","better","goodest"],0],["Yesterday we ___ a long meeting.",["have","had","has"],1],["Could you send me the file, ___?",["please","thanks","sorry"],0]]}
+];
+const KEY="eng-course-v1";let S={};
+try{S=JSON.parse(localStorage.getItem(KEY)||"{}")}catch(e){S={}}
+S.c=S.c||{};S.d=S.d||{};S.s=S.s||{};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const $=id=>document.getElementById(id);
+const CHECK='<svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5l3.2 3L14 5.5"/></svg>';
+let cur=1,tab="lesson",P=null,Q=null,flips={},tick=null;
+
+function steps(w,k){const g=w.g;return k==="mon"?[
+ ["0–10","Warm-up chat","Easy questions about your day and work. English only.","Fluency"],
+ ["10–20","Review","Five quick questions on Thursday's session. Check voice notes and writing.","Accuracy"],
+ ["20–45","New input","Today: "+g+". Do the Lesson tab (reading and grammar) together, with examples from your job.","Accuracy"],
+ ["45–65","Controlled practice",w.mp,"Accuracy"],
+ ["65–70","Break","Camera off, stretch, drink some water.",""],
+ ["70–100","Speaking task",w.ms,"Fluency"],
+ ["100–110","Pronunciation",w.p,"Accuracy"],
+ ["110–120","Wrap-up","Top 3 errors from the speaking task, this week's 6 words, homework explained.",""]]:[
+ ["0–10","Warm-up chat","How was your week? Talk about one of your voice notes.","Fluency"],
+ ["10–30","Weekly quiz","Do the Quiz tab, then go over every wrong answer together.","Accuracy"],
+ ["30–55","Listening",w.tl,"Accuracy"],
+ ["55–70","Recycle Monday","Use "+g+" in new sentences about your real work.","Accuracy"],
+ ["70–75","Break","Camera off, stretch, drink some water.",""],
+ ["75–105","Speaking task",w.ts,"Fluency"],
+ ["105–112","Pronunciation review","Repeat Monday's sound with minimal pairs and shadowing.","Accuracy"],
+ ["112–120","Wrap-up","Top 3 errors, update your progress, set the weekend writing task.",""]]}
+const mins=r=>{const[a,b]=r.split("–").map(Number);return b-a};
+const hw=w=>[["Tuesday","15 min",w.h[0]],["Wednesday","15 min","Shadow a 1-minute clip and review this week's words."],["Friday","15 min",w.h[1]],["Saturday","30–45 min",w.h[2]+" Send it before Sunday night."]];
+const doneCount=()=>Object.values(S.d).filter(Boolean).length;
+const pct=(k,n)=>{let c=0;for(let i=0;i<n;i++)if(S.c[cur+"-"+k+i])c++;return c};
+
+const U={1:{
+me:"Irem",
+title:"Hi, I'm Irem!",
+read:["Hello! My name is Irem. I am 27 years old. I am from Denizli, but now I live in Izmir. I am an engineer and I work in Izmir. My colleagues are friendly and my office is bright.",
+"I am very sporty. Basketball is my favourite sport, and 8 is my lucky number. My favourite colour is blue. It is the colour of the sea in Izmir.",
+"I love animals. My dog is Sheila. She is beautiful and very clever. She is my best friend. The cats and dogs in my street are my friends too. There is always some food for them in my bag.",
+"Is my life busy? Yes, it is! But I am happy. Now English is my new goal."],
+gloss:[["sporty","sportif"],["lucky","şanslı"],["favourite","en sevdiği"],["clever","zeki"],["street","sokak"],["goal","hedef"]],
+tf:[["Irem is from Izmir.",0,"She is from Denizli. She lives in Izmir now."],["Her lucky number is 8.",1,"Yes: 8 is her lucky number."],["Sheila is a cat.",0,"Sheila is her dog."],["Her favourite colour is red.",0,"It is blue, like the sea in Izmir."],["Irem is unhappy.",0,"Her life is busy, but she is happy."],["English is her new goal.",1,"Yes, it is."]],
+rq:[["How old is Irem?",["25","27","28"],1],["What is her favourite sport?",["Football","Basketball","Tennis"],1],["Who is Sheila?",["Her colleague","Her dog","Her sister"],1]],
+vm:[["lucky","şanslı"],["clever","zeki"],["street","sokak"],["goal","hedef"],["favourite","en sevdiği"],["sporty","sportif"],["colleague","iş arkadaşı"],["busy","meşgul"]],
+gap:[["I ___ from Denizli.","am"],["Izmir ___ a beautiful city.","is"],["Sheila ___ my dog.","is"],["My colleagues ___ friendly.","are"],["Eight ___ my lucky number.","is"],["You ___ a good teacher.","are"],["Basketball and English ___ important to me.","are"],["We ___ busy today.","are"],["Blue ___ my favourite colour.","is"],["I ___ not tired.","am"]],
+pro:[["Sheila is my dog. ___ is very clever.",1],["My manager is a man. ___ is 40.",0],["My office is new. ___ is bright.",2],["The cats in my street are hungry. ___ are small.",3],["My phone is blue. ___ is new.",2],["My mother is in Denizli. ___ is very kind.",1]],
+proOpts:["He","She","It","They"],
+tr:[["Sheila is a cat.","negative",["sheila is not a cat","sheila isn't a cat","sheila's not a cat"]],["They are hungry.","question",["are they hungry?","are they hungry"]],["I am from Izmir.","negative",["i am not from izmir","i'm not from izmir"]],["She is a basketball fan.","question",["is she a basketball fan?","is she a basketball fan"]],["It is a big company.","negative",["it is not a big company","it isn't a big company","it's not a big company"]]],
+ord:[[["number","8","is","My","lucky"],["my lucky number is 8"]],[["from","am","Denizli","I"],["i am from denizli"]],[["my","is","Sheila","dog"],["sheila is my dog"]],[["blue","favourite","is","My","colour"],["my favourite colour is blue"]],[["are","colleagues","My","friendly"],["my colleagues are friendly"]]],
+err:[["Sheila are my dog.","Sheila is my dog."],["My manager is a man. She is friendly.","My manager is a man. He is friendly."],["I 27 years old.","I am 27 years old."],["I English study.","I study English."],["Are you from Denizli? Yes, I'm.","Are you from Denizli? Yes, I am."]],
+dlg:[["Deniz","Hi! You're new here, right?"],["Irem","Yes, I am. I'm Irem. Nice to meet you."],["Deniz","Nice to meet you too. I'm Deniz. Are you from Izmir?"],["Irem","No, I'm not. I'm from Denizli, but I live in Izmir now."],["Deniz","Oh, nice! Is that your dog in the photo?"],["Irem","Yes, it is. She's Sheila. She's my best friend."],["Deniz","She's beautiful! Are you a dog person?"],["Irem","Yes, I am. I love dogs and cats."],["Deniz","Me too! And is that a basketball shirt? Number 8?"],["Irem","Yes! Eight is my lucky number."]],
+spk:["What is your name? How old are you?","Where are you from? Where do you live now?","Tell me about Sheila. What is she like?","What is your favourite sport, number and colour? Why?","Describe your workplace and one colleague.","Why is English important for you now?"],
+wr:{task:"Write a short introduction for your new colleagues (6–8 sentences). Use I am / he is / she is / it is / we are. Say who you are, where you are from, your job, and the things you love.",model:"My name is Selin. I am 29 and I am from Antalya, but now I live in Ankara. I am a designer at a small company. My manager is Mr Aksoy. He is calm and kind. My favourite colour is green and my lucky number is 3. I am a cat person: my cat is Pamuk. She is white and very lazy. My life is busy, but I am happy."}
+}};
+const U_SEC=[["read","Reading"],["vocab","Words"],["grammar","Grammar"],["listen","Dialogue"],["speak","Speaking"],["write","Writing"]];
+let L={v:{},tf:{},rq:{},pro:{},err:{},ord:{},chk:{},role:false,sec:"read"};
+const norm=s=>String(s).toLowerCase().replace(/[’`]/g,"'").replace(/\s+/g," ").replace(/\s*([?.!,])\s*$/,"$1").trim().replace(/[.!]$/,"");
+const shuffle=(a,seed)=>a.map((x,i)=>[x,(i*7919+seed*104729)%97]).sort((p,q)=>p[1]-q[1]).map(p=>p[0]);
+const canSpeak=(()=>{try{return "speechSynthesis" in window}catch(e){return false}})();
+const TTS={q:[],i:0,on:false,paused:false,cur:null};
+const FEM=/female|woman|samantha|karen|moira|tessa|serena|kate|susan|martha|fiona|victoria|allison|ava|zira|hazel|libby|sonia|aria|jenny|michelle|emma|natasha|clara|joanna|salli|kendra|kimberly|amy|olivia|maisie|ana\b|google us english|google uk english female/i;
+const MAL=/\bmale\b|daniel|alex\b|fred|david|mark|guy|ryan|thomas|george|james|oliver|arthur|rishi|aaron|gordon|lee\b|reed|rocko|grandpa/i;
+function voices(){try{return speechSynthesis.getVoices().filter(v=>/^en[-_]/i.test(v.lang))}catch(e){return[]}}
+function vScore(v){let s=0;if(FEM.test(v.name))s+=6;if(MAL.test(v.name)&&!/female/i.test(v.name))s-=8;if(/natural|neural|online|enhanced|premium|siri/i.test(v.name))s+=4;if(/google/i.test(v.name))s+=2;if(/en[-_](GB|US)/i.test(v.lang))s+=1;return s}
+function voiceList(){return voices().sort((a,b)=>vScore(b)-vScore(a))}
+function voice(){const vs=voiceList();return vs.find(v=>v.name===S.voice)||vs[0]||null}
+const rate=()=>S.rate||0.9;
+function ttsPlay(items){if(!canSpeak)return;TTS.q=items;TTS.i=0;TTS.on=true;TTS.paused=false;TTS.cur=null;try{speechSynthesis.cancel()}catch(e){}ttsNext();ttsBar()}
+function ttsNext(){
+ if(!TTS.on||TTS.paused)return;
+ if(TTS.i>=TTS.q.length){ttsStop();return}
+ const it=TTS.q[TTS.i],u=new SpeechSynthesisUtterance(it.t),v=voice();
+ if(v){u.voice=v;u.lang=v.lang}else u.lang="en-GB";
+ u.rate=rate();u.pitch=it.p||1.05;
+ const fin=()=>{if(TTS.cur!==u)return;TTS.cur=null;TTS.i++;ttsNext()};
+ u.onend=fin;u.onerror=fin;TTS.cur=u;hl(it.id);ttsBar();
+ try{speechSynthesis.speak(u)}catch(e){}
+}
+function ttsStop(){TTS.on=false;TTS.paused=false;TTS.cur=null;try{speechSynthesis.cancel()}catch(e){}hl(null);ttsBar()}
+function ttsPause(){if(!TTS.on)return;if(TTS.paused){TTS.paused=false;ttsNext()}else{TTS.paused=true;TTS.cur=null;try{speechSynthesis.cancel()}catch(e){}}ttsBar()}
+function ttsRestart(){if(TTS.on&&!TTS.paused){TTS.cur=null;try{speechSynthesis.cancel()}catch(e){}setTimeout(ttsNext,60)}}
+function setRate(d){S.rate=Math.round(Math.min(1.5,Math.max(0.5,rate()+d))*10)/10;save();ttsBar();document.querySelectorAll(".rlab").forEach(e=>e.textContent=rate().toFixed(1)+"×");ttsRestart()}
+function hl(id){document.querySelectorAll(".speaking").forEach(e=>e.classList.remove("speaking"));if(id){const e=document.getElementById(id);if(e){e.classList.add("speaking");const r=e.getBoundingClientRect();if(r.top<70||r.bottom>innerHeight-110)e.scrollIntoView({block:"center",behavior:"smooth"})}}}
+function ttsCtl(){const vs=voiceList(),cv=voice();return `<div class="ttsc"><span class="ttsl">Speed</span><button class="tb" data-tts="slower" aria-label="Slower">−</button><span class="rlab">${rate().toFixed(1)}×</span><button class="tb" data-tts="faster" aria-label="Faster">+</button>${vs.length>1?`<select class="vsel" data-voice aria-label="Voice">${vs.map(v=>`<option value="${esc(v.name)}" ${cv&&v.name===cv.name?"selected":""}>${esc(v.name.replace(/^(Microsoft|Google)\s+/,"").replace(/\s*\(.*\)$/,"").replace(/ Online$/,""))}</option>`).join("")}</select>`:""}</div>`}
+function ttsBar(){let b=document.getElementById("ttsbar");if(!b){b=document.createElement("div");b.id="ttsbar";document.body.appendChild(b)}
+ if(!TTS.on){b.className="";b.innerHTML="";return}
+ b.className="on";b.innerHTML=`<button class="pb" data-tts="pause" aria-label="${TTS.paused?"Play":"Pause"}">${TTS.paused?'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l13-7.5z"/></svg>':'<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4.5" height="16" rx="1.5"/><rect x="13.5" y="4" width="4.5" height="16" rx="1.5"/></svg>'}</button><button class="pb st" data-tts="stop" aria-label="Stop"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="5" y="5" width="14" height="14" rx="2.5"/></svg></button><span class="pos">${TTS.i+1}/${TTS.q.length}</span><span class="sp1"></span><button class="tb" data-tts="slower" aria-label="Slower">−</button><span class="rlab">${rate().toFixed(1)}×</span><button class="tb" data-tts="faster" aria-label="Faster">+</button>`}
+document.addEventListener("click",e=>{const s=e.target.closest("[data-from]");if(!s||!U[cur])return;const all=readItems(U[cur]),k=all.findIndex(x=>x.id==="rs-"+s.dataset.from);if(k>=0){ttsPlay(all.slice(k))}});
+try{speechSynthesis.onvoiceschanged=()=>{if(tab==="lesson"&&(L.sec==="read"||L.sec==="listen"))render()}}catch(e){}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-tts]");if(!b)return;e.stopPropagation();const a=b.dataset.tts;if(a==="pause")ttsPause();if(a==="stop")ttsStop();if(a==="slower")setRate(-0.1);if(a==="faster")setRate(0.1)},true);
+document.addEventListener("change",e=>{if(e.target.matches("[data-voice]")){S.voice=e.target.value;save();ttsRestart()}});
+const sents=p=>p.match(/[^.!?]+[.!?]+(\s|$)/g)||[p];
+const readItems=u=>u.read.flatMap((p,pi)=>sents(p).map((s,si)=>({t:s.trim(),id:`rs-${pi}-${si}`})));
+const SPK='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/></svg>';
+function res(k,got,tot){return L.chk[k]?`<div class="lres ${got===tot?"ok":""}">${got} / ${tot} correct${got===tot?". Well done.":". Fix the red ones and check again."}</div>`:""}
+function lesson(w){
+ const u=U[cur];
+ if(!u)return `<div class="lempty"><h3>The full lesson for week ${cur} is not written yet.</h3><p>Week 1 is the finished sample: reading, vocabulary, grammar exercises, a dialogue, speaking and writing. The other weeks will follow in the same format.</p><button class="btn pri" data-w="1">Open the week 1 lesson</button></div>`;
+ const secs=U_SEC.map((s,i)=>`<button class="lnav${L.sec===s[0]?" on":""}" data-sec="${s[0]}"><span class="ln">${i+1}</span>${s[1]}</button>`).join("");
+ let b="";
+ if(L.sec==="read"){
+  const tfg=u.tf.filter((x,i)=>L.tf[i]===x[1]).length,rqg=u.rq.filter((x,i)=>L.rq[i]===x[2]).length;
+  b=`<h3>Read the text</h3><p class="lhint">Read it once for the general idea. Then read again and answer the questions. ${canSpeak?"Press Listen to hear it, or tap any sentence to hear it from there.":""}</p>
+  <article class="ltext"><div class="lth"><h4>${u.title}</h4>${canSpeak?`<button class="btn pri sm" data-say="read">${SPK}Listen</button>`:""}</div>${canSpeak?ttsCtl():""}${u.read.map((p,pi)=>`<p>${sents(p).map((s,si)=>`<span class="sn" id="rs-${pi}-${si}" ${canSpeak?`data-from="${pi}-${si}" title="Listen from here"`:""}>${s.trim()}</span> `).join("")}</p>`).join("")}<div class="gloss">${u.gloss.map(g=>`<span><b>${g[0]}</b> ${g[1]}</span>`).join("")}</div></article>
+  <h3>A. True or false?</h3><ol class="lex">${u.tf.map((x,i)=>{const p=L.tf[i];return `<li><span>${x[0]}</span><span class="tfb">${["True","False"].map((t,k)=>{const val=k===0?1:0;let c="";if(p!=null){if(val===x[1])c=p===val?"r":"";if(p===val&&val!==x[1])c="w"}return `<button class="${c}${p===val?" sel":""}" data-tf="${i}" data-v="${val}" ${p!=null?"disabled":""}>${t}</button>`}).join("")}</span>${p!=null?`<small class="${p===x[1]?"okc":"badc"}">${x[2]}</small>`:""}</li>`}).join("")}</ol>
+  <h3>B. Choose the answer</h3><ol class="lex">${u.rq.map((x,i)=>{const p=L.rq[i];return `<li><span>${x[0]}</span><span class="tfb">${x[1].map((o,k)=>`<button class="${p!=null?(k===x[2]?"r":k===p?"w":""):""}" data-rq="${i}" data-v="${k}" ${p!=null?"disabled":""}>${o}</button>`).join("")}</span></li>`}).join("")}</ol>
+  ${Object.keys(L.tf).length===u.tf.length&&Object.keys(L.rq).length===u.rq.length?`<div class="lres ${tfg+rqg===u.tf.length+u.rq.length?"ok":""}">Reading score: ${tfg+rqg} / ${u.tf.length+u.rq.length}</div>`:""}`;
+ }
+ if(L.sec==="vocab"){
+  const opts=shuffle(u.vm.map(x=>x[1]),3);let got=0;
+  b=`<h3>Match the English word to its Turkish meaning</h3><p class="lhint">All these words are in the reading text.</p><ol class="lex">${u.vm.map((x,i)=>{const id="vm"+i,v=L.v[id]||"",ok=L.chk.vm&&v===x[1];if(ok)got++;return `<li class="${L.chk.vm?(ok?"good":"bad"):""}"><b>${x[0]}</b><select data-in="${id}" aria-label="Turkish meaning of ${x[0]}"><option value="">Choose…</option>${opts.map(o=>`<option ${v===o?"selected":""}>${o}</option>`).join("")}</select>${L.chk.vm&&!ok?`<small class="badc">${x[1]}</small>`:""}</li>`}).join("")}</ol>
+  <button class="btn pri" data-chk="vm">Check</button>${res("vm",got,u.vm.length)}`;
+ }
+ if(L.sec==="grammar"){
+  let g1=0,g2=0,g3=0,g4=0,g5=0;
+  const gapH=u.gap.map((x,i)=>{const id="g"+i,v=L.v[id]||"",ok=L.chk.gap&&norm(v)===x[1];if(ok)g1++;const [a,b2]=x[0].split("___");return `<li class="${L.chk.gap?(ok?"good":"bad"):""}">${a}<input class="gin" data-in="${id}" value="${esc(v)}" aria-label="Gap ${i+1}" autocomplete="off" autocapitalize="off" spellcheck="false">${b2}${L.chk.gap&&!ok?` <small class="badc">${x[1]}</small>`:""}</li>`}).join("");
+  const proH=u.pro.map((x,i)=>{const p=L.pro[i];if(p===x[1])g2++;return `<li><span>${x[0]}</span><span class="tfb">${u.proOpts.map((o,k)=>`<button class="${p!=null?(k===x[1]?"r":k===p?"w":""):""}" data-pro="${i}" data-v="${k}" ${p!=null?"disabled":""}>${o}</button>`).join("")}</span></li>`}).join("");
+  const trH=u.tr.map((x,i)=>{const id="t"+i,v=L.v[id]||"",nv=norm(v),ok=L.chk.tr&&(x[2].includes(nv)||x[2].includes(nv+"?")||x[2].includes(nv.replace(/\?$/,"")));if(ok)g3++;return `<li class="${L.chk.tr?(ok?"good":"bad"):""}"><span>${x[0]} <em>→ ${x[1]}</em></span><input class="win" data-in="${id}" value="${esc(v)}" aria-label="Rewrite as ${x[1]}" autocomplete="off" spellcheck="false">${L.chk.tr&&!ok?`<small class="badc">${x[2][0][0].toUpperCase()+x[2][0].slice(1)}${x[2][0].endsWith("?")?"":"."}</small>`:""}</li>`}).join("");
+  const ordH=u.ord.map((x,i)=>{const pick=L.ord[i]||[],sent=pick.map(k=>x[0][k]).join(" "),full=pick.length===x[0].length,ok=full&&x[1].includes(norm(sent));if(ok)g4++;return `<li class="${full?(ok?"good":"bad"):""}"><div class="oline">${pick.length?pick.map((k,j)=>`<button class="wchip on" data-ordrm="${i}" data-j="${j}">${x[0][k]}</button>`).join(""):'<span class="lhint" style="margin:0">Tap the words in order</span>'}</div><div class="obank">${x[0].map((t,k)=>pick.includes(k)?"":`<button class="wchip" data-ord="${i}" data-k="${k}">${t}</button>`).join("")}</div>${full&&!ok?`<small class="badc">Correct: ${x[1][0][0].toUpperCase()+x[1][0].slice(1)}.</small>`:""}</li>`}).join("");
+  const errH=u.err.map((x,i)=>{const p=L.err[i],o=shuffle([x[0],x[1]],i+1);if(p!=null&&o[p]===x[1])g5++;return `<li><span class="tfb col">${o.map((s,k)=>`<button class="${p!=null?(s===x[1]?"r":k===p?"w":""):""}" data-err="${i}" data-v="${k}" ${p!=null?"disabled":""}>${s}</button>`).join("")}</span></li>`}).join("");
+  b=`<h3>Grammar: to be, pronouns, word order</h3><p class="lhint">The rules are in the Rules &amp; words tab. Here you practise.</p>
+  <div class="lbox"><h4>A. Write am, is or are</h4><ol class="lex">${gapH}</ol><button class="btn pri" data-chk="gap">Check</button>${res("gap",g1,u.gap.length)}</div>
+  <div class="lbox"><h4>B. Choose He, She, It or They</h4><ol class="lex">${proH}</ol>${Object.keys(L.pro).length===u.pro.length?`<div class="lres ${g2===u.pro.length?"ok":""}">${g2} / ${u.pro.length} correct</div>`:""}</div>
+  <div class="lbox"><h4>C. Rewrite the sentence</h4><p class="lhint">Make it negative or a question. Short forms (isn't, I'm) are fine.</p><ol class="lex">${trH}</ol><button class="btn pri" data-chk="tr">Check</button>${res("tr",g3,u.tr.length)}</div>
+  <div class="lbox"><h4>D. Put the words in order</h4><p class="lhint">Tap the words to build the sentence. Tap a word in the line to remove it.</p><ol class="lex">${ordH}</ol></div>
+  <div class="lbox"><h4>E. Which sentence is correct?</h4><ol class="lex">${errH}</ol>${Object.keys(L.err).length===u.err.length?`<div class="lres ${g5===u.err.length?"ok":""}">${g5} / ${u.err.length} correct</div>`:""}</div>`;
+ }
+ if(L.sec==="listen"){
+  b=`<h3>Dialogue: meeting a new colleague</h3><p class="lhint">${canSpeak?"Listen to each line, then read it aloud. ":""}Then switch on “Your turn” and say ${u.me}'s lines without looking.</p>
+  <div class="row" style="margin-bottom:14px">${canSpeak?`<button class="btn pri" data-say="dlg">${SPK}Play the whole dialogue</button>`:""}<button class="btn ghost" data-act="role">${L.role?"Show "+u.me+"'s lines":"Your turn: hide "+u.me+"'s lines"}</button></div>
+  ${canSpeak?ttsCtl():""}<div class="dlg">${u.dlg.map((d,i)=>`<div class="bub ${d[0]===u.me?"me":""}" id="dl-${i}"><b>${d[0]}</b><span>${L.role&&d[0]===u.me?'<i class="hid">Your line: say it aloud</i>':d[1]}</span>${canSpeak&&!(L.role&&d[0]===u.me)?`<button class="sp" data-sayl="${i}" aria-label="Listen to this line">${SPK}</button>`:""}</div>`).join("")}</div>
+  <div class="lbox"><h4>Now make it yours</h4><p>Do the dialogue again with your teacher. This time your teacher asks different questions: about your job, your manager and your weekend in Izmir.</p></div>`;
+ }
+ if(L.sec==="speak"){
+  b=`<h3>Speaking: answer in full sentences</h3><p class="lhint">Answer out loud, at least 2 sentences for each. Record the best answers as a voice note.</p><ol class="spk">${u.spk.map(q=>`<li>${q}</li>`).join("")}</ol>
+  <div class="lbox"><h4>Useful starts</h4><p>My name is… · I am … years old. · I'm from… · I work at… · My manager is… He/She is… · At the end of the day I am…</p></div>`;
+ }
+ if(L.sec==="write"){
+  const k="wr-"+cur,v=S.w&&S.w[k]||"",wc=v.trim()?v.trim().split(/\s+/).length:0;
+  b=`<h3>Writing</h3><div class="lbox"><p style="margin:0">${u.wr.task}</p></div>
+  <textarea class="wta" data-wr="${k}" placeholder="Write here…" aria-label="Your text">${esc(v)}</textarea><div class="row" style="justify-content:space-between"><span class="lhint" style="margin:0" id="wc">${wc} words · saved on this device</span><button class="btn ghost" data-act="model">${L.model?"Hide the model answer":"Show a model answer"}</button></div>
+  ${L.model?`<div class="lbox model"><h4>Model answer</h4><p>${u.wr.model}</p><p class="lhint">Compare: did you use am / is / are correctly? He for a man, she for a woman?</p></div>`:""}`;
+ }
+ const idx=U_SEC.findIndex(s=>s[0]===L.sec);
+ return `<div class="lwrap"><nav class="lnavs" aria-label="Lesson sections">${secs}</nav><div class="lbody">${b}
+ <div class="lfoot">${idx>0?`<button class="btn ghost" data-sec="${U_SEC[idx-1][0]}">Back: ${U_SEC[idx-1][1]}</button>`:"<span></span>"}${idx<U_SEC.length-1?`<button class="btn pri" data-sec="${U_SEC[idx+1][0]}">Next: ${U_SEC[idx+1][1]}</button>`:`<button class="btn tq" data-tab="quiz">Finish with the unit quiz</button>`}</div></div></div>`;
+}
+function lessonClick(b,d){
+ const u=U[cur];
+ if(d.sec){ttsStop();L.sec=d.sec;render();const t=document.querySelector(".lwrap");if(t)t.scrollIntoView({block:"start"});return true}
+ if(d.tf!=null){L.tf[d.tf]=+d.v;render();return true}
+ if(d.rq!=null){L.rq[d.rq]=+d.v;render();return true}
+ if(d.pro!=null){L.pro[d.pro]=+d.v;render();return true}
+ if(d.err!=null){L.err[d.err]=+d.v;render();return true}
+ if(d.ord!=null){(L.ord[d.ord]=L.ord[d.ord]||[]).push(+d.k);render();return true}
+ if(d.ordrm!=null){L.ord[d.ordrm].splice(+d.j,1);render();return true}
+ if(d.chk){L.chk[d.chk]=true;render();return true}
+ if(d.say){if(d.say==="read")ttsPlay(readItems(u));else ttsPlay(u.dlg.map((x,i)=>({t:x[1],id:"dl-"+i,p:x[0]===u.me?1.12:1.0})).filter((x,i)=>!(L.role&&u.dlg[i][0]===u.me)));return true}
+ if(d.sayl!=null){const i=+d.sayl;ttsPlay([{t:u.dlg[i][1],id:"dl-"+i,p:u.dlg[i][0]===u.me?1.12:1.0}]);return true}
+ if(d.act==="role"){L.role=!L.role;render();return true}
+ if(d.act==="model"){L.model=!L.model;render();return true}
+ return false;
+}
+document.addEventListener("input",e=>{const t=e.target;if(t.dataset.in){L.v[t.dataset.in]=t.value;const c=t.closest(".lbox")?.querySelector("[data-chk]")?.dataset.chk;if(c&&L.chk[c]){L.chk[c]=false}}
+ if(t.dataset.wr){S.w=S.w||{};S.w[t.dataset.wr]=t.value;save();const n=t.value.trim()?t.value.trim().split(/\s+/).length:0;const wc=document.getElementById("wc");if(wc)wc.textContent=n+" words · saved on this device"}});
+document.addEventListener("change",e=>{const t=e.target;if(t.tagName==="SELECT"&&t.dataset.in){L.v[t.dataset.in]=t.value}});
+
+function side(){
+ const d=doneCount(),r=24,C=2*Math.PI*r;
+ $("side").innerHTML=`<div class="brand"><h1>Irem’s English</h1><p>24 weeks · Monday and Thursday</p></div>
+ <div class="prog"><svg width="60" height="60" viewBox="0 0 60 60"><circle cx="30" cy="30" r="${r}" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="6"/><circle cx="30" cy="30" r="${r}" fill="none" stroke="#40cbbd" stroke-width="6" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-d/24)}" transform="rotate(-90 30 30)"/></svg><div><b>${d} of 24 weeks</b><span>${d===24?"Course complete":"completed"}</span></div></div>
+ ${PH.map((p,i)=>`<div class="ph">${p[0]}</div>`+W.slice(i*8,i*8+8).map((w,j)=>{const n=i*8+j+1;return `<button class="wk${n===cur?" on":""}${S.d[n]?" done":""}" data-w="${n}" aria-current="${n===cur?"page":"false"}"><span class="n">${S.d[n]?CHECK:n}</span><span class="t">${w.t}</span>${w.cp?'<span class="cp" title="Checkpoint week"></span>':"<span></span>"}</button>`}).join("")).join("")}`;
+ $("mprog").textContent=d+" of 24 weeks done";
+}
+
+function overview(w){
+ return `<div class="ov"><div class="sec"><h3>${w.cp?"What we review this week":"Grammar: "+w.g}</h3><ul class="rule">${w.en.map(x=>`<li>${x}</li>`).join("")}</ul>
+ <div class="trn" lang="tr"><b>Türkçe not</b>${w.tr}</div>${w.ex.length?`<div class="exs">${w.ex.map(x=>`<p>${x}</p>`).join("")}</div>`:""}</div>
+ <div class="sec"><h3>Words of the week</h3><div class="cards">${w.v.map((v,i)=>`<button class="fc${flips[cur+"-"+i]?" flip":""}" data-fc="${i}" aria-label="${v[0]}. Tap to see the Turkish meaning"><span class="in"><span class="f">${v[0]}</span><span class="b" lang="tr">${v[1]}</span></span></button>`).join("")}</div>
+ <p class="hint">Say the Turkish meaning out loud, then tap the card to check.</p><div class="row" style="margin-top:12px"><button class="btn ghost" data-act="flipall">${w.v.every((_,i)=>flips[cur+"-"+i])?"Hide all meanings":"Show all meanings"}</button></div></div></div>`;
+}
+
+function session(w,k){
+ const st=steps(w,k),c=pct(k,8);
+ if(P&&P.k===k)return player(w,st);
+ return `<div class="sesshead"><p>${k==="mon"?"Monday":"Thursday"} · 2 hours · ${c} of 8 blocks done</p><div class="row">${c?`<button class="btn ghost" data-act="clear">Reset ticks</button>`:""}<button class="btn pri" data-act="start"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M3 1.5l9 5.5-9 5.5z" fill="currentColor"/></svg>${c&&c<8?"Continue session":"Start session"}</button></div></div>
+ <ol class="tl">${st.map((s,i)=>{const id=cur+"-"+k+i,ok=S.c[id];return `<li class="st${ok?" ok":""}"><button class="ck" data-c="${id}" aria-pressed="${!!ok}" aria-label="Mark ${s[1]} as done">${CHECK}</button><div><h4>${s[1]}${s[3]?`<span class="tag ${s[3]}">${s[3]}</span>`:""}</h4><p>${s[2]}</p></div><span class="tm">${mins(s[0])} min</span></li>`}).join("")}</ol>
+ <p class="note">Fluency: no interruptions, mistakes are reviewed at the end. Accuracy: everything gets corrected.</p>`;
+}
+
+function player(w,st){
+ const s=st[P.i],tot=mins(s[0])*60,R=96,C=2*Math.PI*R;
+ return `<div class="player"><div class="pmain"><div class="ring" id="ring"><svg width="220" height="220" viewBox="0 0 220 220"><circle cx="110" cy="110" r="${R}" fill="none" stroke="var(--line)" stroke-width="12"/><circle id="arc" cx="110" cy="110" r="${R}" fill="none" stroke="var(--co)" stroke-width="12" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="0"/></svg><div class="tx"><div><div class="big" id="clock"></div><div class="sm" id="csub">of ${mins(s[0])} min</div></div></div></div>
+ <div class="pinfo"><div class="of">Block ${P.i+1} of 8${s[3]?` <span class="tag ${s[3]}">${s[3]}</span>`:""}</div><h3>${s[1]}</h3><p>${s[2]}</p>
+ <div class="row"><button class="btn ${P.run?"ghost":"pri"}" data-act="toggle">${P.run?"Pause":"Start timer"}</button><button class="btn tq" data-act="next">${P.i===7?"Finish session":"Done, next block"}</button>${P.i>0?`<button class="btn ghost" data-act="prev">Back</button>`:""}<button class="btn ghost" data-act="exit">Exit</button></div></div></div>
+ <ol class="plist">${st.map((x,i)=>`<li><button class="${i===P.i?"cur ":""}${S.c[cur+"-"+P.k+i]?"ok":""}" data-jump="${i}"><span class="d"></span><span>${x[1]}</span><small>${mins(x[0])}′</small></button></li>`).join("")}</ol></div>`;
+}
+
+function homework(w){
+ return `<div class="hwl">${hw(w).map((h,i)=>{const id=cur+"-h"+i,ok=S.c[id];return `<button class="hwi${ok?" ok":""}" data-c="${id}" aria-pressed="${!!ok}"><span class="ck">${CHECK}</span><span class="day">${h[0]}<span class="min">${h[1]}</span></span><span class="what">${h[2]}</span></button>`}).join("")}</div>
+ <p class="note">Voice notes: record as many times as you like and send the best one. You get one correction and one compliment back.</p>`;
+}
+
+function quiz(w){
+ const best=S.s[cur];
+ if(!Q||Q.w!==cur)Q={w:cur,i:0,p:[]};
+ const bar=`<div class="qbar">${w.q.map((q,i)=>`<i class="${Q.p[i]==null?(i===Q.i?"c":""):Q.p[i]===q[2]?"r":"w"}"></i>`).join("")}</div>`;
+ if(Q.i>=w.q.length){
+  const got=Q.p.filter((p,i)=>p===w.q[i][2]).length,miss=w.q.filter((q,i)=>Q.p[i]!==q[2]);
+  return `<div class="qz res">${bar}<div class="big">${got}/${w.q.length}</div><h3 style="margin:10px 0 6px">${got===w.q.length?"Perfect score.":got>=3?"Good work.":"Keep going: this is how you learn."}</h3><p>${best!=null?`Your best score this week: ${best}/${w.q.length}.`:""}</p>${miss.length?`<p><b>Look again at:</b></p><ul>${miss.map(q=>`<li>${q[0].replace("___","<b>"+q[1][q[2]]+"</b>")}</li>`).join("")}</ul>`:""}<div class="row"><button class="btn pri" data-act="retry">Try again</button><button class="btn ghost" data-tab="overview">Review the grammar</button></div></div>`;
+ }
+ const q=w.q[Q.i],pick=Q.p[Q.i],ans=pick!=null;
+ return `<div class="qz">${bar}<div class="where">Question ${Q.i+1} of ${w.q.length}${best!=null?` · best score ${best}/${w.q.length}`:""}</div><div class="qq">${q[0]}</div>
+ <div class="qo">${q[1].map((o,k)=>{let c="";if(ans){if(k===q[2])c="r";else if(k===pick)c="w"}return `<button class="${c}" data-o="${k}" ${ans?"disabled":""}><span>${o}</span>${c==="r"?CHECK:""}</button>`}).join("")}</div>
+ ${ans?`<div class="fb ${pick===q[2]?"r":"w"}">${pick===q[2]?"Correct.":"Not quite. The answer is “"+q[1][q[2]]+"”."}</div><button class="btn pri" data-act="qnext">${Q.i===w.q.length-1?"See my score":"Next question"}</button>`:""}</div>`;
+}
+
+function main(){
+ const w=W[cur-1],ph=Math.ceil(cur/8)-1;
+ const T=[["lesson","Lesson",0,"Lesson"],["overview","Rules & words",0,"Rules"],["mon","Monday",pct("mon",8)===8,"Mon"],["thu","Thursday",pct("thu",8)===8,"Thu"],["hw","Homework",pct("h",4)===4,"Tasks"],["quiz","Quiz",S.s[cur]!=null,"Quiz"]];
+ let body=tab==="lesson"?lesson(w):tab==="overview"?overview(w):tab==="mon"||tab==="thu"?session(w,tab):tab==="hw"?homework(w):quiz(w);
+ const all=pct("mon",8)===8&&pct("thu",8)===8;
+ $("main").innerHTML=`<div class="head"><div><div class="where">Week ${cur} of 24 · ${PH[ph][0]}${w.cp?" · checkpoint":""}</div><h2>${w.t}</h2><div class="goal"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="9" r="7.5"/><circle cx="9" cy="9" r="3.5"/></svg><span>By the end of this week: <b>${w.c}</b></span></div></div>
+ <div class="pager"><button class="ib" data-w="${cur-1}" ${cur===1?"disabled":""} aria-label="Previous week"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 3L5 8l5 5"/></svg></button><button class="ib" data-w="${cur+1}" ${cur===24?"disabled":""} aria-label="Next week"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3l5 5-5 5"/></svg></button></div></div>
+ <div class="tabs" role="tablist">${T.map(t=>`<button role="tab" aria-selected="${tab===t[0]}" data-tab="${t[0]}"><span class="lg">${t[1]}</span><span class="sh">${t[3]}</span>${t[2]?'<span class="dot" aria-label="done"></span>':""}</button>`).join("")}</div>
+ <div role="tabpanel">${body}</div>
+ ${(all||S.d[cur])&&!P?`<div class="done-banner"><p>${S.d[cur]?"Week "+cur+" is complete.":"Both sessions are done. Ready to close this week?"}</p><button class="btn ${S.d[cur]?"ghost":"tq"}" data-act="complete">${S.d[cur]?"Mark as not complete":"Mark week "+cur+" complete"}</button></div>`:""}`;
+ if(P)paint();
+}
+
+function paint(){
+ const st=steps(W[cur-1],P.k),tot=mins(st[P.i][0])*60,left=P.left,over=left<0,a=Math.abs(left);
+ const c=$("clock");if(!c)return;
+ c.textContent=(over?"+":"")+Math.floor(a/60)+":"+String(a%60).padStart(2,"0");
+ $("csub").textContent=over?"over time":"of "+mins(st[P.i][0])+" min";
+ const R=96,C=2*Math.PI*R;$("arc").setAttribute("stroke-dashoffset",C*(1-Math.max(left,0)/tot));
+ $("ring").classList.toggle("over",over);
+}
+function setRun(on){P.run=on;clearInterval(tick);if(on)tick=setInterval(()=>{P.left--;paint()},1000)}
+function block(i){const st=steps(W[cur-1],P.k);P.i=i;P.left=mins(st[i][0])*60;setRun(false);render()}
+function render(){side();main();if(TTS.on&&TTS.q[TTS.i])hl(TTS.q[TTS.i].id)}
+function go(n){n=Math.min(24,Math.max(1,n));if(typeof ttsStop==="function"&&TTS.on)ttsStop();if(P)setRun(false);P=null;Q=null;cur=n;tab="lesson";L={v:{},tf:{},rq:{},pro:{},err:{},ord:{},chk:{},role:false,sec:"read"};try{history.replaceState(null,"","#week-"+n)}catch(e){}render();closeSide();window.scrollTo(0,0)}
+function closeSide(){$("side").classList.remove("open");$("scrim").classList.remove("open")}
+
+document.addEventListener("click",e=>{
+ const b=e.target.closest("button");if(!b)return;const d=b.dataset;
+ if(tab==="lesson"&&lessonClick(b,d))return;
+ if(b.id==="menu"){$("side").classList.add("open");$("scrim").classList.add("open");return}
+ if(d.w){go(+d.w);return}
+ if(d.tab){if(TTS.on)ttsStop();if(P){setRun(false);P=null}tab=d.tab;render();return}
+ if(d.fc!=null){const k=cur+"-"+d.fc;flips[k]=!flips[k];b.classList.toggle("flip",flips[k]);return}
+ if(d.c){S.c[d.c]=!S.c[d.c];save();render();return}
+ if(d.jump!=null){block(+d.jump);return}
+ if(d.o!=null){Q.p[Q.i]=+d.o;const w=W[cur-1];if(Q.p.length===w.q.length&&Q.p.every(x=>x!=null)){const got=Q.p.filter((p,i)=>p===w.q[i][2]).length;S.s[cur]=Math.max(S.s[cur]??0,got);save()}render();return}
+ switch(d.act){
+  case "flipall":{const w=W[cur-1],all=w.v.every((_,i)=>flips[cur+"-"+i]);w.v.forEach((_,i)=>flips[cur+"-"+i]=!all);render();break}
+  case "start":{let i=0;while(i<7&&S.c[cur+"-"+tab+i])i++;P={k:tab,i:0,left:0,run:false};block(i);break}
+  case "toggle":setRun(!P.run);render();break;
+  case "next":{S.c[cur+"-"+P.k+P.i]=true;save();if(P.i<7)block(P.i+1);else{setRun(false);P=null;render()}break}
+  case "prev":block(P.i-1);break;
+  case "exit":setRun(false);P=null;render();break;
+  case "clear":for(let i=0;i<8;i++)delete S.c[cur+"-"+tab+i];save();render();break;
+  case "qnext":Q.i++;render();break;
+  case "retry":Q={w:cur,i:0,p:[]};render();break;
+  case "complete":S.d[cur]=!S.d[cur];save();render();break;
+ }
+});
+$("scrim").addEventListener("click",closeSide);
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeSide()});
+const fromHash=()=>{const m=/^#week-(\d+)$/.exec(location.hash);return m?+m[1]:null};
+window.addEventListener("hashchange",()=>{const n=fromHash();if(n&&n!==cur)go(n)});
+const ds=Object.keys(S.d).filter(k=>S.d[k]).map(Number);
+go(fromHash()||Math.min(24,ds.length?Math.max(...ds)+1:1));
+}
+</script>
+</body>
+</html>
