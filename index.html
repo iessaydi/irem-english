@@ -237,6 +237,9 @@ main{padding:clamp(20px,3.5vw,44px) clamp(16px,4vw,56px) 64px;max-width:1080px;w
 @media(max-width:560px){.hwi{grid-template-columns:44px minmax(0,1fr)}.hwi .what{grid-column:2}.st{grid-template-columns:44px minmax(0,1fr)}.st .tm{grid-column:2;padding-top:0}.plist{grid-template-columns:minmax(0,1fr)}.ring{width:190px;height:190px}.ring svg{width:190px;height:190px}.tabs button{flex:1 1 0;padding:10px 4px;font-size:15px;gap:5px}.tabs .lg{display:none}.tabs .sh{display:inline}.head{align-items:flex-start}}
 @media(prefers-reduced-motion:reduce){.fc .in,.side{transition:none}}
 </style>
+<script type="text/javascript">
+(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window,document,"clarity","script","znt9ddhsps");
+</script>
 </head>
 <body>
 <div class="mbar"><button id="menu" aria-label="Open the week list"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 4h14M2 9h14M2 14h14"/></svg>Weeks</button><span id="mprog"></span></div>
@@ -278,6 +281,7 @@ const KEY="eng-course-v1";let S={};
 try{S=JSON.parse(localStorage.getItem(KEY)||"{}")}catch(e){S={}}
 S.c=S.c||{};S.d=S.d||{};S.s=S.s||{};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
+const ct=(e,k,v)=>{try{if(window.clarity){clarity("event",e);if(k)clarity("set",k,String(v))}}catch(x){}};
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const $=id=>document.getElementById(id);
 const CHECK='<svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5l3.2 3L14 5.5"/></svg>';
@@ -421,15 +425,15 @@ function lesson(w){
 }
 function lessonClick(b,d){
  const u=U[cur];
- if(d.sec){ttsStop();L.sec=d.sec;render();const t=document.querySelector(".lwrap");if(t)t.scrollIntoView({block:"start"});return true}
+ if(d.sec){ttsStop();L.sec=d.sec;ct("w"+cur+"_lesson_"+d.sec);render();const t=document.querySelector(".lwrap");if(t)t.scrollIntoView({block:"start"});return true}
  if(d.tf!=null){L.tf[d.tf]=+d.v;render();return true}
  if(d.rq!=null){L.rq[d.rq]=+d.v;render();return true}
  if(d.pro!=null){L.pro[d.pro]=+d.v;render();return true}
  if(d.err!=null){L.err[d.err]=+d.v;render();return true}
  if(d.ord!=null){(L.ord[d.ord]=L.ord[d.ord]||[]).push(+d.k);render();return true}
  if(d.ordrm!=null){L.ord[d.ordrm].splice(+d.j,1);render();return true}
- if(d.chk){L.chk[d.chk]=true;render();return true}
- if(d.say){if(d.say==="read")ttsPlay(readItems(u));else ttsPlay(u.dlg.map((x,i)=>({t:x[1],id:"dl-"+i,p:x[0]===u.me?1.12:1.0})).filter((x,i)=>!(L.role&&u.dlg[i][0]===u.me)));return true}
+ if(d.chk){L.chk[d.chk]=true;render();const r=document.querySelector('[data-chk="'+d.chk+'"]')?.parentElement?.querySelector(".lres");ct("w"+cur+"_check_"+d.chk,"w"+cur+"_"+d.chk,r?r.textContent.split(" correct")[0]:"");return true}
+ if(d.say){ct("w"+cur+"_listen_"+d.say);if(d.say==="read")ttsPlay(readItems(u));else ttsPlay(u.dlg.map((x,i)=>({t:x[1],id:"dl-"+i,p:x[0]===u.me?1.12:1.0})).filter((x,i)=>!(L.role&&u.dlg[i][0]===u.me)));return true}
  if(d.sayl!=null){const i=+d.sayl;ttsPlay([{t:u.dlg[i][1],id:"dl-"+i,p:u.dlg[i][0]===u.me?1.12:1.0}]);return true}
  if(d.act==="role"){L.role=!L.role;render();return true}
  if(d.act==="model"){L.model=!L.model;render();return true}
@@ -437,7 +441,7 @@ function lessonClick(b,d){
 }
 document.addEventListener("input",e=>{const t=e.target;if(t.dataset.in){L.v[t.dataset.in]=t.value;const c=t.closest(".lbox")?.querySelector("[data-chk]")?.dataset.chk;if(c&&L.chk[c]){L.chk[c]=false}}
  if(t.dataset.wr){S.w=S.w||{};S.w[t.dataset.wr]=t.value;save();const n=t.value.trim()?t.value.trim().split(/\s+/).length:0;const wc=document.getElementById("wc");if(wc)wc.textContent=n+" words · saved on this device"}});
-document.addEventListener("change",e=>{const t=e.target;if(t.tagName==="SELECT"&&t.dataset.in){L.v[t.dataset.in]=t.value}});
+document.addEventListener("change",e=>{const t=e.target;if(t.tagName==="SELECT"&&t.dataset.in){L.v[t.dataset.in]=t.value}if(t.dataset.wr){const n=t.value.trim()?t.value.trim().split(/\s+/).length:0;ct("w"+cur+"_writing_saved","w"+cur+"_words",n)}});
 
 function side(){
  const d=doneCount(),r=24,C=2*Math.PI*r;
@@ -480,7 +484,7 @@ function quiz(w){
  if(!Q||Q.w!==cur)Q={w:cur,i:0,p:[]};
  const bar=`<div class="qbar">${w.q.map((q,i)=>`<i class="${Q.p[i]==null?(i===Q.i?"c":""):Q.p[i]===q[2]?"r":"w"}"></i>`).join("")}</div>`;
  if(Q.i>=w.q.length){
-  const got=Q.p.filter((p,i)=>p===w.q[i][2]).length,miss=w.q.filter((q,i)=>Q.p[i]!==q[2]);
+  const got=Q.p.filter((p,i)=>p===w.q[i][2]).length;ct("w"+cur+"_quiz_"+got+"of"+w.q.length,"w"+cur+"_quiz",got+"/"+w.q.length),miss=w.q.filter((q,i)=>Q.p[i]!==q[2]);
   return `<div class="qz res">${bar}<div class="big">${got}/${w.q.length}</div><h3 style="margin:10px 0 6px">${got===w.q.length?"Perfect score.":got>=3?"Good work.":"Keep going: this is how you learn."}</h3><p>${best!=null?`Your best score this week: ${best}/${w.q.length}.`:""}</p>${miss.length?`<p><b>Look again at:</b></p><ul>${miss.map(q=>`<li>${q[0].replace("___","<b>"+q[1][q[2]]+"</b>")}</li>`).join("")}</ul>`:""}<div class="row"><button class="btn pri" data-act="retry">Try again</button><button class="btn ghost" data-tab="overview">Review the grammar</button></div></div>`;
  }
  const q=w.q[Q.i],pick=Q.p[Q.i],ans=pick!=null;
@@ -513,7 +517,7 @@ function paint(){
 function setRun(on){P.run=on;clearInterval(tick);if(on)tick=setInterval(()=>{P.left--;paint()},1000)}
 function block(i){const st=steps(W[cur-1],P.k);P.i=i;P.left=mins(st[i][0])*60;setRun(false);render()}
 function render(){side();main();if(TTS.on&&TTS.q[TTS.i])hl(TTS.q[TTS.i].id)}
-function go(n){n=Math.min(24,Math.max(1,n));if(typeof ttsStop==="function"&&TTS.on)ttsStop();if(P)setRun(false);P=null;Q=null;cur=n;tab="lesson";L={v:{},tf:{},rq:{},pro:{},err:{},ord:{},chk:{},role:false,sec:"read"};try{history.replaceState(null,"","#week-"+n)}catch(e){}render();closeSide();window.scrollTo(0,0)}
+function go(n){n=Math.min(24,Math.max(1,n));if(typeof ttsStop==="function"&&TTS.on)ttsStop();if(P)setRun(false);P=null;Q=null;cur=n;tab="lesson";ct("week_"+n+"_opened");L={v:{},tf:{},rq:{},pro:{},err:{},ord:{},chk:{},role:false,sec:"read"};try{history.replaceState(null,"","#week-"+n)}catch(e){}render();closeSide();window.scrollTo(0,0)}
 function closeSide(){$("side").classList.remove("open");$("scrim").classList.remove("open")}
 
 document.addEventListener("click",e=>{
@@ -521,22 +525,22 @@ document.addEventListener("click",e=>{
  if(tab==="lesson"&&lessonClick(b,d))return;
  if(b.id==="menu"){$("side").classList.add("open");$("scrim").classList.add("open");return}
  if(d.w){go(+d.w);return}
- if(d.tab){if(TTS.on)ttsStop();if(P){setRun(false);P=null}tab=d.tab;render();return}
+ if(d.tab){if(TTS.on)ttsStop();if(P){setRun(false);P=null}tab=d.tab;ct("w"+cur+"_tab_"+d.tab);render();return}
  if(d.fc!=null){const k=cur+"-"+d.fc;flips[k]=!flips[k];b.classList.toggle("flip",flips[k]);return}
- if(d.c){S.c[d.c]=!S.c[d.c];save();render();return}
+ if(d.c){S.c[d.c]=!S.c[d.c];save();if(S.c[d.c])ct("w"+d.c.replace(/-/,"_tick_"));render();return}
  if(d.jump!=null){block(+d.jump);return}
  if(d.o!=null){Q.p[Q.i]=+d.o;const w=W[cur-1];if(Q.p.length===w.q.length&&Q.p.every(x=>x!=null)){const got=Q.p.filter((p,i)=>p===w.q[i][2]).length;S.s[cur]=Math.max(S.s[cur]??0,got);save()}render();return}
  switch(d.act){
   case "flipall":{const w=W[cur-1],all=w.v.every((_,i)=>flips[cur+"-"+i]);w.v.forEach((_,i)=>flips[cur+"-"+i]=!all);render();break}
   case "start":{let i=0;while(i<7&&S.c[cur+"-"+tab+i])i++;P={k:tab,i:0,left:0,run:false};block(i);break}
   case "toggle":setRun(!P.run);render();break;
-  case "next":{S.c[cur+"-"+P.k+P.i]=true;save();if(P.i<7)block(P.i+1);else{setRun(false);P=null;render()}break}
+  case "next":{S.c[cur+"-"+P.k+P.i]=true;save();if(P.i<7)block(P.i+1);else{ct("w"+cur+"_"+P.k+"_session_done");setRun(false);P=null;render()}break}
   case "prev":block(P.i-1);break;
   case "exit":setRun(false);P=null;render();break;
   case "clear":for(let i=0;i<8;i++)delete S.c[cur+"-"+tab+i];save();render();break;
   case "qnext":Q.i++;render();break;
   case "retry":Q={w:cur,i:0,p:[]};render();break;
-  case "complete":S.d[cur]=!S.d[cur];save();render();break;
+  case "complete":S.d[cur]=!S.d[cur];save();if(S.d[cur])ct("w"+cur+"_week_completed");render();break;
  }
 });
 $("scrim").addEventListener("click",closeSide);
