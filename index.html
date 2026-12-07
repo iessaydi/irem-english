@@ -200,6 +200,16 @@ main{padding:clamp(20px,3.5vw,44px) clamp(16px,4vw,56px) 64px;max-width:1080px;w
 #ttsbar .pos{opacity:.75;font-size:14px;font-variant-numeric:tabular-nums}
 #ttsbar .sp1{width:6px}
 
+
+/* world */
+.fact{background:light-dark(#fff6df,#2b2410);border-color:transparent}
+.fact h4{color:light-dark(#8a5a00,#ffcf4d)}
+.fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px}
+.fcard{background:var(--panel);border-radius:14px;padding:12px;display:grid;gap:10px}
+.flag{width:100%;max-width:150px;aspect-ratio:3/2;border-radius:6px;box-shadow:0 0 0 1px var(--line);justify-self:center}
+.nums li{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.nums .sp{width:40px;height:40px;border-radius:50%;border:0;background:var(--card);display:grid;place-items:center;cursor:pointer;color:var(--co)}
+
 /* quiz */
 .qz{max-width:680px}
 .qbar{display:flex;gap:6px;margin-bottom:20px}
@@ -298,7 +308,7 @@ function steps(w,k){const g=w.g;return k==="mon"?[
  ["110–120","Wrap-up","Top 3 errors from the speaking task, this week's 6 words, homework explained.",""]]:[
  ["0–10","Warm-up chat","How was your week? Talk about one of your voice notes.","Fluency"],
  ["10–30","Weekly quiz","Do the Quiz tab, then go over every wrong answer together.","Accuracy"],
- ["30–55","Listening",w.tl,"Accuracy"],
+ ["30–55","Listening",w.tl+" Then listen to the World text in the Lesson tab and answer its questions.","Accuracy"],
  ["55–70","Recycle Monday","Use "+g+" in new sentences about your real work.","Accuracy"],
  ["70–75","Break","Camera off, stretch, drink some water.",""],
  ["75–105","Speaking task",w.ts,"Fluency"],
@@ -818,8 +828,296 @@ dlg:[["Teacher","So, Irem, twenty-four weeks. How do you feel?"],["Irem","Honest
 spk:["Talk for three minutes about how your English has changed in six months.","What was the most useful thing you learned in this course?","Describe your job, your city and your plans to someone you've just met.","Tell a story from these six months, with first, then and finally.","Give your opinion: what is the best way to learn a language?","What are your English goals for next year, and how will you reach them?"],
 wr:{task:"Final writing (200–250 words): 'Six months of English'. Write about where you started, what was difficult, what you have achieved and your plans. Use as many tenses as you can: past simple, present perfect, present simple, going to / will and if-sentences.",model:"When I started this course in the autumn, I was nervous about speaking English. I could read a little, but I couldn't follow a conversation, and I never answered the phone at work if I saw a foreign number. The first weeks were hard. I made the same mistakes again and again, and I often felt tired after work. But I didn't stop, and slowly things changed. Since then, I have learned a lot. I have written reports and emails in English, I have joined video calls with our partners in Spain, and last month I gave my first presentation to a client. I still make mistakes, especially with prepositions, but now I know how to correct them. My biggest change is my confidence. If I don't know a word, I explain it in another way. If someone speaks too fast, I ask them to slow down. Next year I'm going to take an official exam, and I'd like to start reading the news in English every morning. I think I will need English more and more in my job, and I'm ready for it.",check:"past simple for the start, present perfect for achievements, going to / will for plans, and if + present for habits. Read it aloud to your teacher!"}};
 
-const U_SEC=[["read","Reading"],["vocab","Words"],["grammar","Grammar"],["listen","Dialogue"],["speak","Speaking"],["write","Writing"]];
-let L={v:{},tf:{},rq:{},pro:{},err:{},ord:{},chk:{},role:false,sec:"read"};
+const WD={};
+WD[1]={topic:"Countries and nationalities",title:"Hello from around the world",drill:"flags",
+read:["Hello! My name is Kenji. I am from Japan, so I am Japanese. I live in Tokyo, the capital of Japan.",
+"This is Amira. She is from Morocco. She is Moroccan. Her city, Marrakech, is famous for its markets.",
+"Lucas and Emma are from France. They are French. They are students in Paris.",
+"Meet Anna. She is from Germany, so she is German. Berlin is the capital of Germany. And who am I? I'm Irem. I'm from Turkey. I'm Turkish!"],
+words:[["country","ülke"],["nationality","uyruk, milliyet"],["capital","başkent"],["famous","ünlü"],["market","pazar, çarşı"],["student","öğrenci"]],
+q:[["Where is Kenji from?",["China","Japan","Korea"],1],["What nationality is Amira?",["Moroccan","Morocco","Moroccanese"],0],["What is the capital of Germany?",["Munich","Berlin","Hamburg"],1],["Lucas and Emma are…",["German","French","Italian"],1],["Marrakech is famous for its…",["beaches","markets","mountains"],1]],
+fact:"In English, countries and nationalities always start with a capital letter: Turkey, Turkish, Japan, Japanese. Languages too: I speak English.",
+talk:["Which countries would you like to visit? Why?","Do you know anyone from another country? Where are they from?"]};
+
+WD[2]={topic:"Animals",title:"A day in the life of animals",
+read:["Koalas live in Australia. They sleep for up to twenty hours a day! They eat eucalyptus leaves, and these leaves give them very little energy.",
+"Owls are different. They sleep during the day and they hunt at night. They have very good eyes and ears, so they find mice easily in the dark.",
+"Honeybees work very hard. A worker bee visits hundreds of flowers every day. She collects nectar and takes it back to the hive. Bees make honey from this nectar.",
+"Dolphins don't sleep like us. Only half of their brain sleeps, and the other half stays awake. This way, they can breathe and watch for danger."],
+words:[["leaf (leaves)","yaprak"],["hunt","avlanmak"],["mouse (mice)","fare"],["hive","kovan"],["brain","beyin"],["breathe","nefes almak"]],
+q:[["Where do koalas live?",["Africa","Australia","Asia"],1],["How long do koalas sleep?",["Up to ten hours","Up to twenty hours","They never sleep"],1],["When do owls hunt?",["In the morning","At night","At lunchtime"],1],["What do bees make from nectar?",["Milk","Honey","Sugar"],1],["How do dolphins sleep?",["With half of their brain","On the beach","For twenty hours"],0]],
+fact:"A queen bee can lay up to 2,000 eggs in one day.",
+talk:["Which animal has the easiest life, in your opinion? Why?","Describe Sheila's daily routine."]};
+
+WD[3]={topic:"Geography of Turkey",title:"Turkey on the map",drill:"numbers",nums:[["13","thirteen"],["30","thirty"],["81","eighty-one"],["99","ninety-nine"],["250","two hundred and fifty"],["5137","five thousand, one hundred and thirty-seven"]],
+read:["Turkey is a big country between Europe and Asia. There are eighty-one provinces, and the capital is Ankara, not Istanbul! More than eighty-five million people live in Turkey.",
+"There are four seas around Turkey: the Black Sea in the north, the Mediterranean Sea in the south, the Aegean Sea in the west, and the Sea of Marmara in the north-west. Izmir is on the Aegean coast.",
+"There are also a lot of mountains. The highest one is Mount Ağrı, or Mount Ararat in English. It is 5,137 metres high. The biggest lake is Lake Van, in the east.",
+"And there is a city on two continents: Istanbul. Part of the city is in Europe and part of it is in Asia. The Bosphorus is between them."],
+words:[["province","il"],["coast","kıyı, sahil"],["continent","kıta"],["lake","göl"],["high","yüksek"],["between","arasında"]],
+q:[["How many provinces are there in Turkey?",["18","81","88"],1],["What is the capital of Turkey?",["Istanbul","Izmir","Ankara"],2],["Which sea is Izmir on?",["The Black Sea","The Aegean Sea","The Mediterranean Sea"],1],["How high is Mount Ağrı?",["3,137 metres","5,137 metres","8,137 metres"],1],["What is between the two parts of Istanbul?",["The Bosphorus","Lake Van","The Black Sea"],0]],
+fact:"The Bosphorus is only about 700 metres wide at its narrowest point.",
+talk:["Which region of Turkey do you like most? Why?","Explain to a foreign visitor where Izmir and Denizli are."]};
+
+WD[4]={topic:"Sports around the world",title:"How the world plays",
+read:["Basketball has an interesting history. A Canadian teacher, James Naismith, invented it in 1891 in the USA. He wanted a sport that his students could play inside in winter. The first baskets were fruit baskets!",
+"Today people play basketball in more than two hundred countries. In India, people love cricket. Children often play it in the street, and some big games last for five days!",
+"In Japan, sumo is the traditional sport. Sumo wrestlers usually eat a lot, and they always train early in the morning.",
+"And in Turkey? Football is the most popular sport, but many people also love oil wrestling. The Kırkpınar festival in Edirne happens every summer, and it is one of the oldest sports competitions in the world."],
+words:[["invent","icat etmek"],["inside","içeride"],["last","sürmek"],["traditional","geleneksel"],["wrestler","güreşçi"],["competition","yarışma"]],
+q:[["Who invented basketball?",["A Turkish teacher","A Canadian teacher","A Japanese wrestler"],1],["Why did he invent it?",["For summer holidays","So students could play inside in winter","For TV"],1],["Where is cricket very popular?",["India","Turkey","Japan"],0],["When do sumo wrestlers train?",["Late at night","Early in the morning","Never"],1],["Where is the Kırkpınar festival?",["Izmir","Edirne","Ankara"],1]],
+fact:"In the first basketball games, somebody had to climb a ladder to get the ball out of the basket after every goal!",
+talk:["What sports are popular in your family?","Which sport from another country would you like to try?"]};
+
+WD[5]={topic:"Animal abilities",title:"What can animals do?",
+read:["Can you run faster than a cheetah? No, you can't! Cheetahs are the fastest land animals. They can run at about 100 kilometres an hour, but only for a short time.",
+"Can elephants jump? No, they can't. They are too heavy. But they can do other amazing things: they can hear sounds from very far away, and they can recognise themselves in a mirror.",
+"Penguins are birds, but they can't fly. They can swim very well, and some penguins can dive more than 500 metres deep.",
+"Owls can't move their eyes, so they turn their heads. An owl can turn its head about 270 degrees. And dogs? Dogs can smell thousands of times better than people. That's why Sheila always knows when there is cheese in my bag!"],
+words:[["land","kara"],["heavy","ağır"],["recognise","tanımak"],["mirror","ayna"],["dive","dalmak"],["smell","koku almak"]],
+q:[["How fast can a cheetah run?",["About 30 km/h","About 100 km/h","About 300 km/h"],1],["Why can't elephants jump?",["They are too heavy","They are lazy","They are afraid"],0],["What can't penguins do?",["Swim","Fly","Dive"],1],["How far can an owl turn its head?",["About 90 degrees","About 180 degrees","About 270 degrees"],2],["Which animal can smell very well?",["An owl","A dog","A penguin"],1]],
+fact:"Octopuses have three hearts and blue blood.",
+talk:["Which animal ability would you like to have? Why?","What can Sheila do that you can't?"]};
+
+WD[6]={topic:"Time around the world",title:"What time is it there?",
+read:["When it's twelve o'clock in Izmir, what time is it in the rest of the world? In winter, it is nine o'clock in the morning in London, because London is three hours behind Turkey. In New York it is four o'clock in the morning, and most people are still in bed.",
+"In Tokyo it is six o'clock in the evening, and many people are going home from work.",
+"In summer, the times are different, because many countries change their clocks. Turkey doesn't change its clocks any more: it stays on the same time all year.",
+"New Year also arrives at different times. People on some Pacific islands celebrate first, and people in American Samoa celebrate last, about a day later."],
+words:[["behind","geride"],["ahead","ileride"],["clock","saat"],["island","ada"],["celebrate","kutlamak"],["still","hâlâ"]],
+q:[["In winter, when it's 12:00 in Izmir, what time is it in London?",["9:00","10:00","15:00"],0],["And in New York?",["4:00","7:00","20:00"],0],["And in Tokyo?",["6 in the morning","6 in the evening","3 in the afternoon"],1],["Does Turkey change its clocks?",["Yes, in summer","No","Only in winter"],1],["Who celebrates New Year last?",["New Zealand","American Samoa","Japan"],1]],
+fact:"China is a very big country, but the whole country uses one time zone.",
+talk:["You call Thomas in Munich at 3 pm Izmir time in winter. What time is it in Munich?","What time do people usually have dinner in Turkey? And in your favourite foreign country?"]};
+
+WD[7]={topic:"Science and space",title:"Right now, in space",
+read:["Right now, about 400 kilometres above your head, the International Space Station is flying around the Earth. It is travelling at about 28,000 kilometres an hour, so it goes around our planet every 90 minutes.",
+"There are usually about seven astronauts on board. At this moment, some of them are probably doing experiments, some are exercising, and maybe one is looking out of the window at the Earth.",
+"Life in space is strange. Astronauts don't walk, they float. They exercise for about two hours every day, because their muscles and bones get weaker in space.",
+"And because the station goes around the Earth so fast, astronauts see about sixteen sunrises and sixteen sunsets every day!"],
+words:[["above","üstünde"],["planet","gezegen"],["on board","gemide, istasyonda"],["experiment","deney"],["float","süzülmek"],["muscle","kas"]],
+q:[["How high is the space station?",["About 40 km","About 400 km","About 4,000 km"],1],["How often does it go around the Earth?",["Every 90 minutes","Every day","Every week"],0],["Why do astronauts exercise every day?",["It's fun","Their muscles and bones get weaker","For TV"],1],["How many sunrises do they see every day?",["One","About sixteen","About sixty"],1],["How many astronauts are usually on board?",["Two","About seven","Twenty"],1]],
+fact:"You can sometimes see the International Space Station from Izmir with your own eyes. It looks like a fast, bright star.",
+talk:["Would you like to go to space? Why or why not?","Imagine you are on the space station now. What are you doing? What are you looking at?"]};
+
+WD[8]={topic:"Capital cities",title:"Five cities, five facts",drill:"capitals",
+read:["Rome is the capital of Italy. It is very old: people say it is more than 2,700 years old. In the middle of Rome there is a very small country, Vatican City. It is the smallest country in the world.",
+"Cairo is the capital of Egypt. It is on the River Nile, and the famous pyramids of Giza are near the city.",
+"Canberra is the capital of Australia, not Sydney! Many people make this mistake.",
+"Rabat is the capital of Morocco. Many tourists visit Marrakech, but the king's palace and the government are in Rabat.",
+"Ottawa is the capital of Canada. It is very cold in winter, and people sometimes skate to work on a frozen canal!"],
+words:[["smallest","en küçük"],["river","nehir"],["mistake","hata"],["palace","saray"],["government","hükümet"],["frozen","donmuş"]],
+q:[["What is inside Rome?",["Vatican City","Monaco","Malta"],0],["Which river is Cairo on?",["The Thames","The Nile","The Danube"],1],["What is the capital of Australia?",["Sydney","Canberra","Melbourne"],1],["What is the capital of Morocco?",["Marrakech","Casablanca","Rabat"],2],["How do some people go to work in Ottawa in winter?",["By boat","They skate","By camel"],1]],
+fact:"Bolivia has two capitals: La Paz and Sucre.",
+talk:["Which capital city would you like to visit? Why?","Ask your teacher three questions about Morocco."]};
+
+WD[9]={topic:"History of Turkey",title:"Göbekli Tepe: the oldest temple",
+read:["In 1994, a German archaeologist, Klaus Schmidt, visited a hill near Şanlıurfa. Local farmers knew the place well, but nobody understood how important it was. Schmidt started to dig, and he discovered something amazing.",
+"Under the hill there were huge stone pillars, some more than five metres tall. Ancient people carved animals on them: foxes, snakes, birds and wild boars.",
+"Scientists dated the site to about 9600 BC. That means people built it about 11,600 years ago, before writing, before metal tools, and probably even before farming.",
+"Before Göbekli Tepe, many experts believed that people started to build temples only after they started farming. This discovery changed the history books. In 2018, UNESCO added it to its World Heritage List."],
+words:[["archaeologist","arkeolog"],["hill","tepe"],["dig","kazmak"],["pillar","dikilitaş"],["carve","oymak"],["ancient","antik, eski"]],
+q:[["Where is Göbekli Tepe?",["Near Izmir","Near Şanlıurfa","Near Ankara"],1],["Who started the excavation?",["A Turkish farmer","A German archaeologist","UNESCO"],1],["What did people carve on the pillars?",["Animals","Letters","Maps"],0],["How old is Göbekli Tepe?",["About 1,600 years","About 11,600 years","About 116,000 years"],1],["When did UNESCO add it to its list?",["In 1994","In 2008","In 2018"],2]],
+fact:"Göbekli Tepe is about 6,000 years older than Stonehenge in England.",
+talk:["Have you visited any ancient sites in Turkey? Which ones?","Why do you think people built Göbekli Tepe?"]};
+
+WD[10]={topic:"History of the world",title:"The first flight",
+read:["For thousands of years, people dreamed of flying like birds. On 17 December 1903, two American brothers, Orville and Wilbur Wright, finally made it happen.",
+"The brothers had a small bicycle shop in Ohio. While they were repairing bicycles, they were also thinking about planes. They built their first flying machines in the shop and tested them on a windy beach near Kitty Hawk, North Carolina.",
+"That December morning, it was cold and the wind was blowing hard. Orville lay on the plane while Wilbur was running next to it. The plane flew for twelve seconds and went about 37 metres. It doesn't sound like much, but it changed the world.",
+"Only sixty-six years later, in 1969, people flew to the Moon."],
+words:[["dream of","hayal etmek"],["repair","tamir etmek"],["windy","rüzgarlı"],["blow","esmek"],["lie (lay)","uzanmak"],["change","değiştirmek"]],
+q:[["When was the first flight?",["1893","1903","1913"],1],["What business did the brothers have?",["A car factory","A bicycle shop","A farm"],1],["Where did they test their machines?",["In Ohio","On a beach near Kitty Hawk","In Paris"],1],["How long was the first flight?",["12 seconds","12 minutes","2 hours"],0],["When did people fly to the Moon?",["1959","1969","1979"],1]],
+gt:"past continuous (was / were + -ing)",gap:[["While they ___ (repair) bicycles, they were thinking about planes.","were repairing"],["The wind ___ (blow) hard that morning.","was blowing"],["Wilbur ___ (run) next to the plane when it took off.","was running"],["What ___ you doing at eight o'clock last night?","were"],["I ___ (walk) Sheila when it started to rain.","was walking"]],
+fact:"A small piece of the Wright brothers' 1903 plane travelled to Mars in 2021, on the Ingenuity helicopter.",
+talk:["What were you doing when you heard some big news?","Which invention changed the world most, in your opinion?"]};
+
+WD[11]={topic:"Inventions",title:"The first phone call",
+read:["On 10 March 1876, in Boston, Alexander Graham Bell made the first successful telephone call. He spoke to his assistant, Thomas Watson, who was in the next room. His first words were: 'Mr Watson, come here, I want to see you.'",
+"Notice something? Bell didn't say 'please'. Today, in a business call, we would say something more polite: 'Mr Watson, could you come here, please? I'd like to see you.'",
+"Bell was born in Scotland in 1847, and later he moved to Canada and then to the United States. His mother and his wife were deaf, and he worked as a teacher of deaf students for many years. His interest in sound and speech led him to the telephone.",
+"Some people say that other inventors, like Antonio Meucci, worked on similar ideas earlier. History is not always simple!"],
+words:[["successful","başarılı"],["assistant","asistan"],["notice","fark etmek"],["deaf","işitme engelli"],["speech","konuşma"],["inventor","mucit"]],
+q:[["When was the first phone call?",["1776","1876","1976"],1],["Who was Thomas Watson?",["Bell's assistant","A president","A teacher"],0],["Where was Bell born?",["The USA","Canada","Scotland"],2],["What was his job for many years?",["Doctor","Teacher of deaf students","Engineer"],1],["What is a more polite version of 'come here'?",["Come here now!","Could you come here, please?","You come?"],1]],
+fact:"Bell wanted people to answer the phone with 'Ahoy!', not 'Hello'. 'Hello' was Thomas Edison's idea.",
+talk:["How do people in Turkey answer the phone? What do you say?","Who do you call most often? What do you talk about?"]};
+
+WD[12]={topic:"History of Turkey",title:"The birth of the Republic",
+read:["Before 1923, Turkey was part of the Ottoman Empire, and the capital was Istanbul. After the First World War and the War of Independence, Mustafa Kemal and his friends founded a new country. On 29 October 1923 the Republic of Turkey was born, and Ankara became the new capital.",
+"Life changed a lot in the following years. People used to write Turkish with the Arabic alphabet, but in 1928 the country changed to the Latin alphabet. Soon millions of people learned to read and write in schools all over the country.",
+"Turkish women got the right to vote and to be elected in national elections in 1934, earlier than women in countries like France and Italy.",
+"Before 1934, most people in Turkey didn't use to have surnames. The Surname Law changed this, and Mustafa Kemal received the surname Atatürk, which means 'father of the Turks'."],
+words:[["empire","imparatorluk"],["found","kurmak"],["independence","bağımsızlık"],["alphabet","alfabe"],["vote","oy vermek"],["surname","soyadı"]],
+q:[["When was the Republic founded?",["1919","1923","1928"],1],["What became the new capital?",["Istanbul","Ankara","Izmir"],1],["What changed in 1928?",["The alphabet","The capital","The flag"],0],["When did women get the right to vote in national elections?",["1924","1934","1944"],1],["What does 'Atatürk' mean?",["Father of the Turks","Son of Ankara","The first president"],0]],
+gt:"used to (past habits and states)",gap:[["People ___ (write) Turkish with the Arabic alphabet before 1928.","used to write"],["Most people ___ (not have) surnames before 1934.",["didn't use to have","did not use to have"]],["I ___ (play) basketball in a team, but now I play with friends.","used to play"],["___ you use to live in Denizli?","did"],["Istanbul ___ (be) the capital of the Ottoman Empire.","used to be"]],
+fact:"Before the Surname Law, people were often known by their job, their father's name or their family's nickname.",
+talk:["What did you use to do as a child that you don't do now?","Ask an older person in your family how life used to be different. Tell your teacher."]};
+
+WD[13]={topic:"Space science",title:"The Moon, Mars and a Turkish astronaut",
+read:["Twelve people have walked on the Moon. All of them were American astronauts, and all of them went there between 1969 and 1972. Since 1972, nobody has walked on the Moon again.",
+"Have humans ever been to Mars? No, they haven't. But we have sent many robots there. Rovers have driven across its red surface, taken thousands of photos and studied its rocks. Scientists have found evidence that there was water on Mars a long time ago, but they haven't found life there yet.",
+"Several countries and companies have announced plans to send people to Mars one day. The journey will take about six to nine months each way.",
+"And Turkey? In 2024, Alper Gezeravcı became the first Turkish astronaut. He spent about two weeks on the International Space Station and did experiments for Turkish scientists."],
+words:[["surface","yüzey"],["rover","keşif aracı"],["evidence","kanıt"],["journey","yolculuk"],["announce","duyurmak"],["send","göndermek"]],
+q:[["How many people have walked on the Moon?",["Two","Twelve","Twenty"],1],["Have humans been to Mars?",["Yes, once","No","Yes, many times"],1],["What have scientists found on Mars?",["Life","Evidence of old water","Gold"],1],["How long is the journey to Mars?",["Six to nine days","Six to nine months","Six to nine years"],1],["Who is Alper Gezeravcı?",["The first Turkish astronaut","A scientist on Mars","A Moon walker"],0]],
+fact:"The footprints on the Moon will probably stay there for millions of years, because there is no wind.",
+talk:["Would you go to Mars if it were possible? Why?","What is the most exciting thing humans have ever done?"]};
+
+WD[14]={topic:"Animals",title:"The oldest animals on Earth",
+read:["Meet Jonathan. He is a giant tortoise, and he lives on the island of Saint Helena, in the South Atlantic Ocean. He has lived there since 1882, and experts think he hatched around 1832. That makes him the oldest known land animal in the world.",
+"Jonathan has seen a lot of history. He has lived through two world wars, and he has met many governors of the island. He has been blind for years and he can't smell any more, but he still loves bananas and he still enjoys the sun.",
+"Some sea animals live even longer. Scientists have studied Greenland sharks for years, and they think these sharks can live for about 400 years. They grow only about one centimetre a year!",
+"And dogs? Most dogs live for 10 to 13 years. Small dogs often live longer than big dogs."],
+words:[["tortoise","kara kaplumbağası"],["hatch","yumurtadan çıkmak"],["blind","kör"],["shark","köpekbalığı"],["grow","büyümek"],["governor","vali"]],
+q:[["Where does Jonathan live?",["The Galápagos Islands","Saint Helena","Australia"],1],["Since when has he lived there?",["1832","1882","1932"],1],["What does he still love?",["Bananas","Fish","Carrots"],0],["How long can Greenland sharks live?",["About 40 years","About 400 years","About 4,000 years"],1],["Which dogs often live longer?",["Big dogs","Small dogs","Both the same"],1]],
+fact:"Some trees are much older than any animal. A bristlecone pine in California is more than 4,800 years old.",
+talk:["How long have you had Sheila? How has she changed?","Which animal would you like to have as a pet for fifty years?"]};
+
+WD[15]={topic:"The future",title:"The world in 2050",
+read:["What will the world look like in 2050? Nobody knows for sure, but experts have made some predictions.",
+"The United Nations predicts that the world's population will be almost ten billion people by 2050. Most of these people will live in cities: experts think that about two out of three people will live in urban areas.",
+"Cars will probably be electric, and many of them will drive themselves. Many countries are going to stop selling new petrol cars in the next ten or twenty years.",
+"Climate change will also be a big challenge. Summers in the Mediterranean, including Izmir, will probably become hotter and drier. And what about you? What are you going to do to prepare for the future?"],
+words:[["prediction","tahmin"],["population","nüfus"],["billion","milyar"],["urban","kentsel"],["probably","muhtemelen"],["challenge","zorluk"]],
+q:[["What will the world's population be by 2050?",["About 5 billion","Almost 10 billion","About 20 billion"],1],["How many people will live in cities?",["One in three","Two out of three","Everybody"],1],["What will cars probably be like?",["Electric","Bigger","Slower"],0],["What will summers in the Mediterranean become?",["Colder and wetter","Hotter and drier","Shorter"],1],["Who made the population prediction?",["The United Nations","A car company","Irem"],0]],
+fact:"In 1950, only about thirty percent of the world's people lived in cities.",
+talk:["What do you think Izmir will be like in 2050?","What are you going to do differently to protect the planet?"]};
+
+WD[16]={topic:"Cultures of the world",title:"Festivals around the world",
+read:["Every spring in India, millions of people celebrate Holi, the festival of colours. They throw coloured powder at each other in the streets, and everybody ends the day pink, green and yellow!",
+"In Mexico, people celebrate the Day of the Dead on 1 and 2 November. Families visit cemeteries, decorate them with orange flowers and remember the people they have lost. It isn't a sad day; it's a celebration of their lives.",
+"Chinese New Year doesn't have a fixed date. It is on a different day every year, between late January and the middle of February, because it follows the moon.",
+"In Turkey, many people celebrate Hıdırellez on 5 and 6 May. It marks the beginning of summer. People jump over fires and tie their wishes to rose trees."],
+words:[["throw","atmak"],["powder","toz"],["cemetery","mezarlık"],["decorate","süslemek"],["fixed","sabit"],["wish","dilek"]],
+q:[["What do people throw during Holi?",["Water balloons","Coloured powder","Flowers"],1],["When is the Day of the Dead?",["1 and 2 November","31 December","5 and 6 May"],0],["Why is Chinese New Year on a different date every year?",["It follows the moon","The government decides","Nobody knows"],0],["What does Hıdırellez celebrate?",["New Year","The beginning of summer","The end of school"],1],["What do people tie to rose trees?",["Ribbons","Their wishes","Money"],1]],
+fact:"There are twelve animals in the Chinese zodiac, and 2026 is the Year of the Horse.",
+talk:["Which Turkish festival or holiday do you like most? Why?","Explain a Turkish tradition to someone from another country."]};
+
+WD[17]={topic:"Cultures of the world",title:"How the world says hello",
+read:["How do you say hello? It depends on where you are, and on who you are talking to.",
+"In Japan, people often bow. A small bow is fine with friends, but a deeper, longer bow shows more respect, for example to a manager or an older person.",
+"In France, friends and family greet each other with 'la bise': light kisses on the cheeks. The number of kisses depends on the region: usually two, but sometimes three or even four!",
+"In Turkey, young people often kiss the hand of an older relative and then touch it to their forehead, especially during religious holidays. In the UK and the USA, a handshake is normal in business, and friends often just say 'Hi!' or hug.",
+"The same is true for emails: you write 'Dear Ms Rossi' to a customer, but 'Hi Deniz' to a colleague. Good communication is always about knowing your audience."],
+words:[["bow","eğilerek selamlamak"],["respect","saygı"],["cheek","yanak"],["forehead","alın"],["handshake","tokalaşma"],["audience","hitap edilen kişiler"]],
+q:[["What shows more respect in Japan?",["A deeper, longer bow","A handshake","A hug"],0],["What is 'la bise'?",["A French dance","Light kisses on the cheeks","A bow"],1],["How many kisses do the French usually give?",["Always one","Usually two, sometimes more","Ten"],1],["When do young Turks often kiss an older relative's hand?",["On birthdays","During religious holidays","Only at weddings"],1],["What is normal in business in the UK?",["A hug","A handshake","A bow"],1]],
+fact:"In Tibet, some people traditionally greet each other by sticking out their tongue!",
+talk:["How do you greet your manager, your friends and older people?","Which greeting from another country do you find most interesting?"]};
+
+WD[18]={topic:"Geography of the world",title:"Records of our planet",drill:"numbers",nums:[["8849","eight thousand, eight hundred and forty-nine"],["11000","eleven thousand"],["6650","six thousand, six hundred and fifty"],["2500","two thousand five hundred"],["370000","three hundred and seventy thousand"],["1000000","one million"]],
+read:["Mount Everest, between Nepal and China, is the highest mountain in the world. It is 8,849 metres high, so it is more than three kilometres higher than Mount Ağrı.",
+"The Pacific is the largest and deepest ocean. It is bigger than all the land on Earth together. Its deepest point, the Mariana Trench, is almost 11,000 metres deep.",
+"Which river is the longest? Most books say the Nile, at about 6,650 kilometres, but some scientists believe the Amazon is longer. The Amazon is certainly the biggest river: it carries more water than the next seven biggest rivers together.",
+"Russia is the biggest country in the world. It is more than twenty times bigger than Turkey, and it has eleven time zones. And the smallest? Vatican City. It is smaller than many city parks."],
+words:[["deep","derin"],["trench","çukur"],["carry","taşımak"],["certainly","kesinlikle"],["time zone","saat dilimi"],["record","rekor"]],
+q:[["How much higher is Everest than Mount Ağrı?",["About 1 km","More than 3 km","About 8 km"],1],["Which ocean is the deepest?",["The Atlantic","The Pacific","The Indian Ocean"],1],["Which river carries the most water?",["The Nile","The Amazon","The Danube"],1],["How many time zones does Russia have?",["3","7","11"],2],["How much bigger is Russia than Turkey?",["Two times","More than twenty times","A hundred times"],1]],
+fact:"The shore of the Dead Sea, between Jordan and Israel, is the lowest place on land: more than 400 metres below sea level.",
+talk:["What is the most beautiful natural place you have seen?","Compare the Aegean coast and the Black Sea coast."]};
+
+WD[19]={topic:"Nature in Turkey",title:"The sea turtles of Dalyan",
+read:["Every summer, loggerhead sea turtles, called Caretta caretta, swim to the beaches of southern Turkey to lay their eggs. One of the most famous beaches is İztuzu, near Dalyan.",
+"A female turtle comes out of the sea at night, digs a hole in the sand and lays around a hundred eggs. About two months later, the baby turtles hatch and walk to the sea, usually at night.",
+"Unfortunately, they face many dangers. That's why there are rules. Visitors mustn't go on the beach at night during the nesting season, and they mustn't use lights there, because the light confuses the baby turtles. Umbrellas are only allowed in certain areas, so you shouldn't put yours just anywhere.",
+"If you see a baby turtle, you shouldn't touch it or carry it to the sea. It has to make the journey alone. And you should never leave plastic on the beach: turtles think plastic bags are jellyfish and eat them."],
+words:[["lay eggs","yumurtlamak"],["sand","kum"],["nesting season","yuvalama mevsimi"],["confuse","şaşırtmak"],["allowed","izin verilen"],["jellyfish","denizanası"]],
+q:[["Where do the turtles lay their eggs?",["In the sea","On beaches","In rivers"],1],["About how many eggs does a turtle lay?",["10","100","1,000"],1],["Why mustn't visitors use lights at night?",["It wakes people up","It confuses the baby turtles","It is expensive"],1],["What should you do if you see a baby turtle?",["Carry it to the sea","Not touch it","Take a photo with flash"],1],["Why is plastic dangerous?",["Turtles think it is jellyfish","It is too heavy","It is hot"],0]],
+fact:"The temperature of the sand decides if baby turtles are male or female. Warmer sand produces more females.",
+talk:["What should people do to protect nature on Turkish beaches?","What rules should there be for dogs on beaches?"]};
+
+WD[20]={topic:"Animals and society",title:"Should zoos exist?",
+read:["Supporters of zoos say they are important for science and education. Good zoos help endangered animals to have babies, and some animals, like the Arabian oryx, survived partly thanks to zoo programmes. Zoos also teach children to love animals they would never see in the wild.",
+"Critics disagree. In their opinion, wild animals belong in the wild. Elephants walk many kilometres a day in nature, and orcas swim long distances. Critics believe that even the biggest zoo is too small for these animals, and that the money should go to protecting their natural habitats instead.",
+"Some people suggest a middle way: sanctuaries, where rescued animals live in large, natural spaces and visitors can watch them without disturbing them.",
+"What do you think? Should we close zoos, improve them, or replace them with sanctuaries?"],
+words:[["supporter","destekçi"],["endangered","nesli tükenmekte olan"],["survive","hayatta kalmak"],["critic","eleştirmen"],["habitat","yaşam alanı"],["sanctuary","koruma alanı"]],
+q:[["According to supporters, zoos are important for…",["money","science and education","entertainment only"],1],["Which animal survived partly thanks to zoo programmes?",["The Arabian oryx","The dodo","The mammoth"],0],["What do critics believe?",["Zoos are too small for some animals","Zoos are too expensive to visit","Animals like zoos"],0],["What is a sanctuary?",["A large natural space for rescued animals","A small cage","A pet shop"],0],["What does the text ask you at the end?",["Your opinion","The ticket price","The address"],0]],
+fact:"Orcas are often called killer whales, but they are actually the largest members of the dolphin family.",
+talk:["Have you ever been to a zoo? How did you feel?","Should Turkey create more sanctuaries for street animals? How?"]};
+
+WD[21]={topic:"Science",title:"What happens if…?",
+read:["Science is full of 'if' sentences. If you heat water to 100°C at sea level, it boils. If you put water in the freezer, it turns into ice at 0°C. These things always happen, so we use the present simple in both parts. This is called the zero conditional.",
+"On a high mountain, things are different. If you try to boil water on top of Mount Everest, it boils at only about 70°C, because the air pressure is lower. That's why climbers can't cook pasta properly up there!",
+"Our bodies follow rules too. If you don't drink enough water, you get a headache. If you're cold, you start shivering, because your muscles move to make heat.",
+"The first conditional is for real possibilities in the future: if bees disappear, many plants won't have fruit, and our food will become much more expensive. Scientists are working hard to make sure this doesn't happen."],
+words:[["heat","ısıtmak"],["boil","kaynamak"],["freezer","dondurucu"],["pressure","basınç"],["shiver","titremek"],["disappear","yok olmak"]],
+q:[["At what temperature does water boil at sea level?",["70°C","100°C","0°C"],1],["Why does water boil at a lower temperature on Everest?",["It is colder","The air pressure is lower","There is no water"],1],["What happens if you don't drink enough water?",["You get a headache","You get taller","Nothing"],0],["Why do we shiver?",["Our muscles move to make heat","We are scared","We are tired"],0],["What will happen if bees disappear?",["Food will be cheaper","Many plants won't have fruit","Nothing"],1]],
+gt:"zero conditional (if + present, present)",gap:[["If you heat ice, it ___ (melt).","melts"],["Water ___ (freeze) if the temperature goes below 0°C.","freezes"],["If Sheila ___ (hear) the word 'walk', she runs to the door.","hears"],["If you mix blue and yellow, you ___ (get) green.","get"],["Plants ___ (die) if they don't get water.","die"]],
+fact:"Hot water can sometimes freeze faster than cold water. Scientists call this the Mpemba effect, and they still argue about why it happens.",
+talk:["Complete with your own ideas: 'If I drink coffee in the evening, I…' and 'If Sheila sees a cat, she…'","What will happen if people stop using plastic bags?"]};
+
+WD[22]={topic:"History of inventions",title:"The printing press",
+read:["Before the 1450s, books in Europe were copied by hand. It took months to make one book, so books were very expensive and only rich people had them.",
+"Around 1440, a German goldsmith called Johannes Gutenberg developed a printing press with movable metal letters. Pages could now be printed quickly, and thousands of copies were produced. His famous Bible was printed in the 1450s.",
+"But printing was not new everywhere. In China and Korea, books were printed much earlier, and the oldest surviving book printed with movable metal type was made in Korea in 1377.",
+"In the Ottoman Empire, the first printing press for Turkish books was opened by İbrahim Müteferrika in Istanbul in 1727, and the first book was printed in 1729. Thanks to printing, ideas travelled faster than ever before."],
+words:[["copy","kopyalamak"],["goldsmith","kuyumcu"],["develop","geliştirmek"],["movable","hareketli"],["surviving","günümüze ulaşan"],["thanks to","sayesinde"]],
+q:[["How were books made before the 1450s?",["By hand","By machine","On computers"],0],["What was Gutenberg's job?",["A teacher","A goldsmith","A king"],1],["Where was the oldest surviving book printed with metal type made?",["Germany","Korea","Turkey"],1],["Who opened the first Ottoman Turkish printing press?",["İbrahim Müteferrika","Gutenberg","A Korean monk"],0],["When was the first Ottoman Turkish book printed?",["1453","1729","1928"],1]],
+gt:"the passive (was / were + past participle)",gap:[["Books ___ (copy) by hand before the 1450s.","were copied"],["The Gutenberg Bible ___ (print) in the 1450s.","was printed"],["The first Ottoman Turkish book ___ (print) in 1729.","was printed"],["Thousands of copies ___ (produce).","were produced"],["The telephone ___ (invent) by Bell.","was invented"]],
+fact:"The Gutenberg Bible has about 1,300 pages, and only about 49 copies survive today.",
+talk:["Do you prefer paper books or screens? Why?","Which invention would you choose for a presentation? Why?"]};
+
+WD[23]={topic:"Culture and history",title:"Coffee around the world",
+read:["Coffee probably comes from Ethiopia. A famous legend says that a goat herder called Kaldi noticed that his goats became very energetic after they ate red berries from a certain bush.",
+"From Ethiopia, coffee travelled to Yemen, and then to the Ottoman Empire. The first coffee houses opened in Istanbul in the 1550s, and they quickly became places to talk, read and play games.",
+"Turkish coffee is special because the coffee is very finely ground and cooked slowly in a small pot called a cezve. In 2013, UNESCO added Turkish coffee culture and tradition to its list of Intangible Cultural Heritage.",
+"Today every country has its own coffee style: espresso in Italy, iced coffee with sweet condensed milk in Vietnam, and big cups of filter coffee in the USA. Coffee is also a great topic for small talk: 'How do you take your coffee?' is an easy way to start a conversation."],
+words:[["legend","efsane"],["goat herder","keçi çobanı"],["berry","küçük meyve"],["finely ground","ince öğütülmüş"],["pot","cezve, küçük kap"],["heritage","miras"]],
+q:[["Where does coffee probably come from?",["Brazil","Ethiopia","Turkey"],1],["Who was Kaldi?",["A goat herder","A sultan","A waiter"],0],["When did the first coffee houses open in Istanbul?",["In the 1450s","In the 1550s","In the 1750s"],1],["What is a cezve?",["A small pot","A cup","A coffee bean"],0],["What did UNESCO do in 2013?",["It added Turkish coffee culture to its list","It banned coffee","It opened a café"],0]],
+fact:"There is a Turkish saying: 'A cup of coffee is remembered for forty years.'",
+talk:["How do you take your coffee? How about Turkish coffee?","Start a small-talk conversation with your teacher using coffee as the first topic."]};
+
+WD[24]={topic:"Wonders of the world",title:"Two wonders near Izmir",
+read:["More than two thousand years ago, Greek writers made a list of the Seven Wonders of the Ancient World. Amazingly, two of them were in what is now Turkey: the Temple of Artemis at Ephesus, near Izmir, and the Mausoleum at Halicarnassus, in today's Bodrum.",
+"The Temple of Artemis was enormous, with more than 120 marble columns. Today only one column is still standing. If you visited Ephesus today, you could stand next to it and imagine how the temple looked.",
+"Only one of the seven wonders still exists: the Great Pyramid of Giza in Egypt. It was the tallest building in the world for almost 4,000 years.",
+"So here's a question for you. If you could travel back in time, which wonder would you visit? If I had a time machine, I would go to Ephesus and see the temple in its full glory. And I would take Sheila, of course!"],
+words:[["wonder","harika"],["ancient","antik"],["enormous","devasa"],["marble","mermer"],["column","sütun"],["glory","görkem"]],
+q:[["How many of the Seven Wonders were in today's Turkey?",["One","Two","Four"],1],["Where was the Mausoleum?",["In Ephesus","In Halicarnassus, today's Bodrum","In Izmir"],1],["How many columns of the Temple of Artemis are standing today?",["One","Seven","More than 120"],0],["Which wonder still exists?",["The Great Pyramid","The Temple of Artemis","The Mausoleum"],0],["For how long was the Great Pyramid the tallest building?",["About 400 years","Almost 4,000 years","About 40,000 years"],1]],
+gt:"second conditional (if + past, would + verb)",gap:[["If I ___ (have) a time machine, I would visit Ephesus.","had"],["If you visited Ephesus, you ___ (see) the last column.",["would see","'d see","could see"]],["If I ___ (be) you, I would study every day.",["were","was"]],["She ___ (travel) more if she had more time.",["would travel","'d travel"]],["What ___ you do if you won a lot of money?","would"]],
+fact:"The word 'mausoleum' comes from Mausolus, the king whose tomb was built in Halicarnassus.",
+talk:["If you could travel back in time, where and when would you go?","If you could live in any country for one year, which would you choose? Why?"]};
+
+const FLAGS=[["tr","Turkey","Turkish","Ankara"],["jp","Japan","Japanese","Tokyo"],["fr","France","French","Paris"],["de","Germany","German","Berlin"],["it","Italy","Italian","Rome"],["gr","Greece","Greek","Athens"],["ma","Morocco","Moroccan","Rabat"],["se","Sweden","Swedish","Stockholm"],["ch","Switzerland","Swiss","Bern"],["nl","the Netherlands","Dutch","Amsterdam"],["ua","Ukraine","Ukrainian","Kyiv"],["ie","Ireland","Irish","Dublin"]];
+function starPts(cx,cy,R,r,rot){let p=[];for(let i=0;i<10;i++){const a=rot+i*Math.PI/5,rr=i%2?r:R;p.push((cx+rr*Math.cos(a)).toFixed(2)+","+(cy+rr*Math.sin(a)).toFixed(2))}return p.join(" ")}
+function flagSVG(c){
+ const R=(x,y,w,h,f)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${f}"/>`,V=(a,b,d)=>R(0,0,10,20,a)+R(10,0,10,20,b)+R(20,0,10,20,d),H=(a,b,d)=>R(0,0,30,6.67,a)+R(0,6.66,30,6.68,b)+R(0,13.33,30,6.67,d);
+ let s="";
+ if(c==="tr")s=R(0,0,30,20,"#E30A17")+`<circle cx="10.6" cy="10" r="5" fill="#fff"/><circle cx="11.85" cy="10" r="4" fill="#E30A17"/><polygon points="${starPts(16.2,10,2.5,1,Math.PI)}" fill="#fff"/>`;
+ if(c==="jp")s=R(0,0,30,20,"#fff")+`<circle cx="15" cy="10" r="6" fill="#BC002D"/>`;
+ if(c==="fr")s=V("#0055A4","#fff","#EF4135");
+ if(c==="it")s=V("#009246","#fff","#CE2B37");
+ if(c==="ie")s=V("#169B62","#fff","#FF883E");
+ if(c==="de")s=H("#000","#DD0000","#FFCE00");
+ if(c==="nl")s=H("#AE1C28","#fff","#21468B");
+ if(c==="ua")s=R(0,0,30,10,"#0057B7")+R(0,10,30,10,"#FFD700");
+ if(c==="gr"){const h=20/9;for(let i=0;i<9;i++)s+=R(0,i*h,30,h+.02,i%2?"#fff":"#0D5EAF");s+=R(0,0,5*h,5*h,"#0D5EAF")+R(0,2*h,5*h,h,"#fff")+R(2*h,0,h,5*h,"#fff")}
+ if(c==="se")s=R(0,0,30,20,"#006AA7")+R(9,0,3.6,20,"#FECC00")+R(0,8.2,30,3.6,"#FECC00");
+ if(c==="ch")s=R(0,0,30,20,"#DA291C")+R(13.4,4,3.2,12,"#fff")+R(9,8.4,12,3.2,"#fff");
+ if(c==="ma"){const p=[0,2,4,1,3].map(i=>{const a=-Math.PI/2+i*2*Math.PI/5;return (15+5.2*Math.cos(a)).toFixed(2)+","+(10.6+5.2*Math.sin(a)).toFixed(2)}).join(" ");s=R(0,0,30,20,"#C1272D")+`<polygon points="${p}" fill="none" stroke="#006233" stroke-width="0.9" stroke-linejoin="miter"/>`}
+ return `<svg class="flag" viewBox="0 0 30 20" role="img" aria-label="flag">${s}</svg>`;
+}
+const wItems=d=>d.read.flatMap((p,pi)=>sents(p).map((s,si)=>({t:s.trim(),id:`ws-${pi}-${si}`})));
+function world(){
+ const d=WD[cur];if(!d)return "";
+ const qg=d.q.filter((x,i)=>L.wq[i]===x[2]).length;
+ let h=`<h3>Around the world: ${d.topic}</h3><p class="lhint">A second reading about the wider world, with the same grammar as this week. ${canSpeak?"Press Listen, or tap a sentence.":""}</p>
+ <article class="ltext"><div class="lth"><h4>${d.title}</h4>${canSpeak?`<button class="btn pri sm" data-wsay="1">${SPK}Listen</button>`:""}</div>${canSpeak?ttsCtl():""}${d.read.map((p,pi)=>`<p>${sents(p).map((s,si)=>`<span class="sn" id="ws-${pi}-${si}" ${canSpeak?`data-wfrom="${pi}-${si}" title="Listen from here"`:""}>${s.trim()}</span> `).join("")}</p>`).join("")}<div class="gloss">${d.words.map(g=>`<span><b>${g[0]}</b> ${g[1]}</span>`).join("")}</div></article>
+ <h3>Questions</h3><ol class="lex">${d.q.map((x,i)=>{const p=L.wq[i];return `<li><span>${x[0]}</span><span class="tfb">${x[1].map((o,k)=>`<button class="${p!=null?(k===x[2]?"r":k===p?"w":""):""}" data-wq="${i}" data-v="${k}" ${p!=null?"disabled":""}>${o}</button>`).join("")}</span></li>`}).join("")}</ol>
+ ${Object.keys(L.wq).length===d.q.length?`<div class="lres ${qg===d.q.length?"ok":""}">${qg} / ${d.q.length} correct</div>`:""}
+ <div class="lbox fact"><h4>Did you know?</h4><p>${d.fact}</p></div>`;
+ if(d.gap){let g=0;const gh=d.gap.map((x,i)=>{const acc=[].concat(x[1]),id="wg"+i,v=L.v[id]||"",ok=L.chk.wgap&&acc.some(a=>norm(v)===norm(a));if(ok)g++;const [a,b2]=x[0].split("___"),wpx=Math.max(76,Math.max(...acc.map(s=>s.length))*10+30);return `<li class="${L.chk.wgap?(ok?"good":"bad"):""}">${a}<input class="gin" style="width:${wpx}px" data-in="${id}" value="${esc(v)}" aria-label="Gap ${i+1}" autocomplete="off" autocapitalize="off" spellcheck="false">${b2}${L.chk.wgap&&!ok?` <small class="badc">${acc[0]}</small>`:""}</li>`}).join("");
+  h+=`<div class="lbox"><h4>Grammar spotlight: ${d.gt}</h4><p class="lhint">New grammar from the text. Find the examples in the reading first, then complete the sentences.</p><ol class="lex">${gh}</ol><button class="btn pri" data-chk="wgap">Check</button>${res("wgap",g,d.gap.length)}</div>`}
+ if(d.drill==="flags"||d.drill==="capitals"){const cap=d.drill==="capitals";let g=0;
+  const fh=FLAGS.map((f,i)=>{const o=shuffle([i,(i+3)%12,(i+7)%12],i+2),p=L.fl[i];if(p===i)g++;const lab=j=>cap?`${FLAGS[j][1]} · ${FLAGS[j][3]}`:`${FLAGS[j][1]} · ${FLAGS[j][2]}`;return `<div class="fcard">${flagSVG(f[0])}<div class="tfb col">${o.map(j=>`<button class="${p!=null?(j===i?"r":j===p?"w":""):""}" data-fl="${i}" data-v="${j}" ${p!=null?"disabled":""}>${lab(j)}</button>`).join("")}</div></div>`}).join("");
+  h+=`<div class="lbox"><h4>${cap?"Flags and capitals":"Flags and nationalities"}</h4><p class="lhint">Choose the right ${cap?"country and capital":"country and nationality"} for each flag.</p><div class="fgrid">${fh}</div>${Object.keys(L.fl).length===12?`<div class="lres ${g===12?"ok":""}">${g} / 12 correct</div>`:""}</div>`}
+ if(d.drill==="numbers"){let g=0;const nh=d.nums.map((x,i)=>{const id="nm"+i,v=L.v[id]||"",ok=L.chk.num&&v.replace(/[^0-9]/g,"")===x[0];if(ok)g++;return `<li class="${L.chk.num?(ok?"good":"bad"):""}">${canSpeak?`<button class="sp" data-num="${i}" aria-label="Listen to number ${i+1}">${SPK}</button>`:`<span>${x[1]}</span>`}<input class="gin" style="width:130px" inputmode="numeric" data-in="${id}" value="${esc(v)}" aria-label="Number ${i+1}" autocomplete="off">${L.chk.num?` <small class="${ok?"okc":"badc"}">${Number(x[0]).toLocaleString("en-GB")} = ${x[1]}</small>`:""}</li>`}).join("");
+  h+=`<div class="lbox"><h4>Numbers: listen and write</h4><p class="lhint">${canSpeak?"Press play, listen to the number and write it in digits.":"Read the number in words and write it in digits."}</p><ol class="lex nums">${nh}</ol><button class="btn pri" data-chk="num">Check</button>${res("num",g,d.nums.length)}</div>`}
+ h+=`<div class="lbox"><h4>Talk about it with your teacher</h4><ol class="spk">${d.talk.map(t=>`<li>${t}</li>`).join("")}</ol></div>`;
+ return h;
+}
+document.addEventListener("click",e=>{const s=e.target.closest("[data-wfrom]");if(!s||!WD[cur])return;const all=wItems(WD[cur]),k=all.findIndex(x=>x.id==="ws-"+s.dataset.wfrom);if(k>=0)ttsPlay(all.slice(k))});
+
+const U_SEC=[["read","Reading"],["vocab","Words"],["grammar","Grammar"],["listen","Dialogue"],["speak","Speaking"],["write","Writing"],["world","World"]];
+let L={v:{},tf:{},rq:{},pro:{},err:{},ord:{},chk:{},wq:{},fl:{},role:false,sec:"read"};
 const norm=s=>String(s).toLowerCase().replace(/[’`]/g,"'").replace(/\s+/g," ").replace(/\s*([?.!,])\s*$/,"$1").trim().replace(/[.!]$/,"");
 const shuffle=(a,seed)=>a.map((x,i)=>[x,(i*7919+seed*104729)%97]).sort((p,q)=>p[1]-q[1]).map(p=>p[0]);
 const canSpeak=(()=>{try{return "speechSynthesis" in window}catch(e){return false}})();
@@ -907,6 +1205,7 @@ function lesson(w){
   <textarea class="wta" data-wr="${k}" placeholder="Write here…" aria-label="Your text">${esc(v)}</textarea><div class="row" style="justify-content:space-between"><span class="lhint" style="margin:0" id="wc">${wc} words · saved on this device</span><button class="btn ghost" data-act="model">${L.model?"Hide the model answer":"Show a model answer"}</button></div>
   ${L.model?`<div class="lbox model"><h4>Model answer</h4><p>${u.wr.model}</p><p class="lhint">Compare: ${u.wr.check}</p></div>`:""}`;
  }
+ if(L.sec==="world")b=world();
  const idx=U_SEC.findIndex(s=>s[0]===L.sec);
  return `<div class="lwrap"><nav class="lnavs" aria-label="Lesson sections">${secs}</nav><div class="lbody">${b}
  <div class="lfoot">${idx>0?`<button class="btn ghost" data-sec="${U_SEC[idx-1][0]}">Back: ${U_SEC[idx-1][1]}</button>`:"<span></span>"}${idx<U_SEC.length-1?`<button class="btn pri" data-sec="${U_SEC[idx+1][0]}">Next: ${U_SEC[idx+1][1]}</button>`:`<button class="btn tq" data-tab="quiz">Finish with the unit quiz</button>`}</div></div></div>`;
@@ -920,6 +1219,10 @@ function lessonClick(b,d){
  if(d.err!=null){L.err[d.err]=+d.v;render();return true}
  if(d.ord!=null){(L.ord[d.ord]=L.ord[d.ord]||[]).push(+d.k);render();return true}
  if(d.ordrm!=null){L.ord[d.ordrm].splice(+d.j,1);render();return true}
+ if(d.wq!=null){L.wq[d.wq]=+d.v;render();return true}
+ if(d.fl!=null){L.fl[d.fl]=+d.v;render();return true}
+ if(d.wsay){ct("w"+cur+"_listen_world");ttsPlay(wItems(WD[cur]));return true}
+ if(d.num!=null){ttsPlay([{t:WD[cur].nums[+d.num][0]}]);return true}
  if(d.chk){L.chk[d.chk]=true;render();const r=document.querySelector('[data-chk="'+d.chk+'"]')?.parentElement?.querySelector(".lres");ct("w"+cur+"_check_"+d.chk,"w"+cur+"_"+d.chk,r?r.textContent.split(" correct")[0]:"");return true}
  if(d.say){ct("w"+cur+"_listen_"+d.say);if(d.say==="read")ttsPlay(readItems(u));else ttsPlay(u.dlg.map((x,i)=>({t:x[1],id:"dl-"+i,p:x[0]===u.me?1.12:1.0})).filter((x,i)=>!(L.role&&u.dlg[i][0]===u.me)));return true}
  if(d.sayl!=null){const i=+d.sayl;ttsPlay([{t:u.dlg[i][1],id:"dl-"+i,p:u.dlg[i][0]===u.me?1.12:1.0}]);return true}
@@ -1005,7 +1308,7 @@ function paint(){
 function setRun(on){P.run=on;clearInterval(tick);if(on)tick=setInterval(()=>{P.left--;paint()},1000)}
 function block(i){const st=steps(W[cur-1],P.k);P.i=i;P.left=mins(st[i][0])*60;setRun(false);render()}
 function render(){side();main();if(TTS.on&&TTS.q[TTS.i])hl(TTS.q[TTS.i].id)}
-function go(n){n=Math.min(24,Math.max(1,n));if(typeof ttsStop==="function"&&TTS.on)ttsStop();if(P)setRun(false);P=null;Q=null;cur=n;tab="lesson";ct("week_"+n+"_opened");L={v:{},tf:{},rq:{},pro:{},err:{},ord:{},chk:{},role:false,sec:"read"};try{history.replaceState(null,"","#week-"+n)}catch(e){}render();closeSide();window.scrollTo(0,0)}
+function go(n){n=Math.min(24,Math.max(1,n));if(typeof ttsStop==="function"&&TTS.on)ttsStop();if(P)setRun(false);P=null;Q=null;cur=n;tab="lesson";ct("week_"+n+"_opened");L={v:{},tf:{},rq:{},pro:{},err:{},ord:{},chk:{},wq:{},fl:{},role:false,sec:"read"};try{history.replaceState(null,"","#week-"+n)}catch(e){}render();closeSide();window.scrollTo(0,0)}
 function closeSide(){$("side").classList.remove("open");$("scrim").classList.remove("open")}
 
 document.addEventListener("click",e=>{
