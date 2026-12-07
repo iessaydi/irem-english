@@ -217,6 +217,14 @@ main{padding:clamp(20px,3.5vw,44px) clamp(16px,4vw,56px) 64px;max-width:1080px;w
 @media(max-width:560px){.tabs{gap:2px;padding:3px}.tabs button{font-size:13px;padding:10px 0;letter-spacing:-.01em}}
 @media(max-width:860px){.lnavs{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));overflow:visible}.lnav{justify-content:flex-start;padding:8px 10px}}
 
+
+.lnav.ok .ln{background:var(--tq);border-color:var(--tq);color:#fff}.lnav .ln svg{width:14px;height:14px}
+.wk.inprog .n{border-style:dashed;border-color:#40cbbd;opacity:1}
+.wb{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;background:var(--tqBg);border-radius:14px;padding:12px 16px;margin-bottom:18px}
+.reset{margin-top:22px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;color:var(--soft);font-size:15px}
+.linkbtn{border:0;background:none;color:var(--soft);text-decoration:underline;cursor:pointer;font:inherit;padding:8px 0;min-height:40px}
+.btn.danger{background:var(--rd);color:#fff}
+
 /* quiz */
 .qz{max-width:680px}
 .qbar{display:flex;gap:6px;margin-bottom:20px}
@@ -1125,7 +1133,20 @@ function world(){
 document.addEventListener("click",e=>{const s=e.target.closest("[data-wfrom]");if(!s||!WD[cur])return;const all=wItems(WD[cur]),k=all.findIndex(x=>x.id==="ws-"+s.dataset.wfrom);if(k>=0)ttsPlay(all.slice(k))});
 
 const U_SEC=[["read","Reading"],["vocab","Words"],["grammar","Grammar"],["listen","Dialogue"],["speak","Speaking"],["write","Writing"]];
-let L={v:{},tf:{},rq:{},pro:{},err:{},ord:{},chk:{},wq:{},fl:{},role:false,sec:"read"};
+const blankL=()=>({v:{},tf:{},rq:{},pro:{},err:{},ord:{},chk:{},wq:{},fl:{},seen:{},role:false,model:false,sec:"read"});
+function loadL(n){const x=S.L&&S.L[n];const l=x?Object.assign(blankL(),JSON.parse(JSON.stringify(x))):blankL();l.confirmReset=false;return l}
+let saveT=null,WB=false;
+function saveL(){S.L=S.L||{};S.L[cur]=L;if(Q&&Q.w===cur){S.q=S.q||{};S.q[cur]={i:Q.i,p:Q.p.slice()}}S.last={w:cur,tab,sec:L.sec,t:Date.now()};save()}
+function saveSoon(){clearTimeout(saveT);saveT=setTimeout(saveL,400)}
+function hasAny(n){const x=S.L&&S.L[n];const k=o=>o?Object.keys(o).length:0;return !!((x&&(k(x.v)||k(x.tf)||k(x.rq)||k(x.pro)||k(x.err)||k(x.ord)||k(x.wq)||k(x.fl)))||(S.q&&S.q[n]&&S.q[n].p.length)||(S.w&&(S.w["wr-"+n]||"").trim()))}
+function secDone(s){const u=U[cur];if(!u)return false;const n=o=>Object.keys(o).length;
+ if(s==="read")return n(L.tf)===u.tf.length&&n(L.rq)===u.rq.length;
+ if(s==="vocab")return !!L.chk.vm;
+ if(s==="grammar")return !!(L.chk.gap&&L.chk.tr)&&n(L.pro)===u.mc.length&&n(L.err)===u.err.length&&u.ord.every((o,i)=>(L.ord[i]||[]).length===o[0].length);
+ if(s==="write")return !!(S.w&&(S.w["wr-"+cur]||"").trim());
+ return !!L.seen[s]}
+function resetRow(){return `<div class="reset">${L.confirmReset?`<span>Delete all your answers for week ${cur}, including your quiz and your writing?</span><button class="btn sm danger" data-act="resetyes">Yes, delete</button><button class="btn ghost sm" data-act="resetno">Cancel</button>`:`<button class="linkbtn" data-act="reset">Start this week again (delete my answers)</button>`}</div>`}
+let L=blankL();
 const norm=s=>String(s).toLowerCase().replace(/[’`]/g,"'").replace(/\s+/g," ").replace(/\s*([?.!,])\s*$/,"$1").trim().replace(/[.!]$/,"");
 const shuffle=(a,seed)=>a.map((x,i)=>[x,(i*7919+seed*104729)%97]).sort((p,q)=>p[1]-q[1]).map(p=>p[0]);
 const canSpeak=(()=>{try{return "speechSynthesis" in window}catch(e){return false}})();
@@ -1168,7 +1189,7 @@ function res(k,got,tot){return L.chk[k]?`<div class="lres ${got===tot?"ok":""}">
 function lesson(w){
  const u=U[cur];
  if(!u)return `<div class="lempty"><h3>No lesson for this week.</h3></div>`;
- const secs=U_SEC.map((s,i)=>`<button class="lnav${L.sec===s[0]?" on":""}" data-sec="${s[0]}"><span class="ln">${i+1}</span>${s[1]}</button>`).join("");
+ const secs=U_SEC.map((s,i)=>`<button class="lnav${L.sec===s[0]?" on":""}${secDone(s[0])?" ok":""}" data-sec="${s[0]}"><span class="ln">${secDone(s[0])?CHECK:i+1}</span>${s[1]}</button>`).join("");
  let b="";
  if(L.sec==="read"){
   const tfg=u.tf.filter((x,i)=>L.tf[i]===x[1]).length,rqg=u.rq.filter((x,i)=>L.rq[i]===x[2]).length;
@@ -1215,7 +1236,7 @@ function lesson(w){
  }
  const idx=U_SEC.findIndex(s=>s[0]===L.sec);
  return `<div class="lwrap"><nav class="lnavs" aria-label="Lesson sections">${secs}</nav><div class="lbody">${b}
- <div class="lfoot">${idx>0?`<button class="btn ghost" data-sec="${U_SEC[idx-1][0]}">Back: ${U_SEC[idx-1][1]}</button>`:"<span></span>"}${idx<U_SEC.length-1?`<button class="btn pri" data-sec="${U_SEC[idx+1][0]}">Next: ${U_SEC[idx+1][1]}</button>`:`<button class="btn tq" data-tab="world">Next: Around the world</button>`}</div></div></div>`;
+ <div class="lfoot">${idx>0?`<button class="btn ghost" data-sec="${U_SEC[idx-1][0]}">Back: ${U_SEC[idx-1][1]}</button>`:"<span></span>"}${idx<U_SEC.length-1?`<button class="btn pri" data-sec="${U_SEC[idx+1][0]}">Next: ${U_SEC[idx+1][1]}</button>`:`<button class="btn tq" data-tab="world">Next: Around the world</button>`}</div>${resetRow()}</div></div>`;
 }
 function lessonClick(b,d){
  const u=U[cur];
@@ -1237,15 +1258,15 @@ function lessonClick(b,d){
  if(d.act==="model"){L.model=!L.model;render();return true}
  return false;
 }
-document.addEventListener("input",e=>{const t=e.target;if(t.dataset.in){L.v[t.dataset.in]=t.value;const c=t.closest(".lbox")?.querySelector("[data-chk]")?.dataset.chk;if(c&&L.chk[c]){L.chk[c]=false}}
+document.addEventListener("input",e=>{const t=e.target;if(t.dataset.in){L.v[t.dataset.in]=t.value;saveSoon();const c=t.closest(".lbox")?.querySelector("[data-chk]")?.dataset.chk;if(c&&L.chk[c]){L.chk[c]=false}}
  if(t.dataset.wr){S.w=S.w||{};S.w[t.dataset.wr]=t.value;save();const n=t.value.trim()?t.value.trim().split(/\s+/).length:0;const wc=document.getElementById("wc");if(wc)wc.textContent=n+" words · saved on this device"}});
-document.addEventListener("change",e=>{const t=e.target;if(t.tagName==="SELECT"&&t.dataset.in){L.v[t.dataset.in]=t.value}if(t.dataset.wr){const n=t.value.trim()?t.value.trim().split(/\s+/).length:0;ct("w"+cur+"_writing_saved","w"+cur+"_words",n)}});
+document.addEventListener("change",e=>{const t=e.target;if(t.tagName==="SELECT"&&t.dataset.in){L.v[t.dataset.in]=t.value;saveL()}if(t.dataset.wr){const n=t.value.trim()?t.value.trim().split(/\s+/).length:0;ct("w"+cur+"_writing_saved","w"+cur+"_words",n)}});
 
 function side(){
  const d=doneCount(),r=24,C=2*Math.PI*r;
  $("side").innerHTML=`<div class="brand"><h1>Irem’s English</h1><p>24 weeks · A1 to B1</p></div>
  <div class="prog"><svg width="60" height="60" viewBox="0 0 60 60"><circle cx="30" cy="30" r="${r}" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="6"/><circle cx="30" cy="30" r="${r}" fill="none" stroke="#40cbbd" stroke-width="6" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-d/24)}" transform="rotate(-90 30 30)"/></svg><div><b>${d} of 24 weeks</b><span>${d===24?"Course complete":"completed"}</span></div></div>
- ${PH.map((p,i)=>`<div class="ph">${p[0]}</div>`+W.slice(i*8,i*8+8).map((w,j)=>{const n=i*8+j+1;return `<button class="wk${n===cur?" on":""}${S.d[n]?" done":""}" data-w="${n}" aria-current="${n===cur?"page":"false"}"><span class="n">${S.d[n]?CHECK:n}</span><span class="t">${w.t}</span>${w.cp?'<span class="cp" title="Checkpoint week"></span>':"<span></span>"}</button>`}).join("")).join("")}`;
+ ${PH.map((p,i)=>`<div class="ph">${p[0]}</div>`+W.slice(i*8,i*8+8).map((w,j)=>{const n=i*8+j+1;return `<button class="wk${n===cur?" on":""}${S.d[n]?" done":""}${!S.d[n]&&hasAny(n)?" inprog":""}" data-w="${n}" aria-current="${n===cur?"page":"false"}"><span class="n">${S.d[n]?CHECK:n}</span><span class="t">${w.t}</span>${w.cp?'<span class="cp" title="Checkpoint week"></span>':"<span></span>"}</button>`}).join("")).join("")}`;
  $("mprog").textContent=d+" of 24 weeks done";
 }
 
@@ -1279,7 +1300,7 @@ function homework(w){
 
 function quiz(w){
  const best=S.s[cur];
- if(!Q||Q.w!==cur)Q={w:cur,i:0,p:[]};
+ if(!Q||Q.w!==cur){const sq=S.q&&S.q[cur];Q=sq?{w:cur,i:sq.i,p:sq.p.slice()}:{w:cur,i:0,p:[]}}
  const bar=`<div class="qbar">${w.q.map((q,i)=>`<i class="${Q.p[i]==null?(i===Q.i?"c":""):Q.p[i]===q[2]?"r":"w"}"></i>`).join("")}</div>`;
  if(Q.i>=w.q.length){
   const got=Q.p.filter((p,i)=>p===w.q[i][2]).length;ct("w"+cur+"_quiz_"+got+"of"+w.q.length,"w"+cur+"_quiz",got+"/"+w.q.length),miss=w.q.filter((q,i)=>Q.p[i]!==q[2]);
@@ -1294,9 +1315,9 @@ function quiz(w){
 function main(){
  const w=W[cur-1],ph=Math.ceil(cur/8)-1;
  const T=[["lesson","Lesson",0,"Lesson"],["world","World",0,"World"],["overview","Rules & words",0,"Rules"],["hw","Homework",pct("h",4)===4,"Tasks"],["quiz","Quiz",S.s[cur]!=null,"Quiz"]];
- let body=tab==="lesson"?lesson(w):tab==="world"?`<div class="lbody wtab">${world()}<div class="lfoot"><button class="btn ghost" data-tab="lesson">Back to the lesson</button><button class="btn tq" data-tab="quiz">Finish with the quiz</button></div></div>`:tab==="overview"?overview(w):tab==="hw"?homework(w):quiz(w);
+ let body=tab==="lesson"?lesson(w):tab==="world"?`<div class="lbody wtab">${world()}<div class="lfoot"><button class="btn ghost" data-tab="lesson">Back to the lesson</button><button class="btn tq" data-tab="quiz">Finish with the quiz</button></div>${resetRow()}</div>`:tab==="overview"?overview(w):tab==="hw"?homework(w):quiz(w);
  const all=S.s[cur]!=null;
- $("main").innerHTML=`<div class="head"><div><div class="where">Week ${cur} of 24 · ${PH[ph][0]}${w.cp?" · checkpoint":""}</div><h2>${w.t}</h2><div class="goal"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="9" r="7.5"/><circle cx="9" cy="9" r="3.5"/></svg><span>By the end of this week: <b>${w.c}</b></span></div>${WD[cur]?`<button class="wpill" data-tab="world"><span>Around the world</span> ${WD[cur].topic}: <b>${WD[cur].title}</b></button>`:""}</div>
+ $("main").innerHTML=`${WB?`<div class="wb"><div><b>Welcome back!</b> You are where you stopped last time: week ${cur}, ${tab==="lesson"?"Lesson → "+U_SEC.find(s=>s[0]===L.sec)[1]:tab==="world"?"Around the world":tab==="quiz"?"Quiz":tab==="hw"?"Tasks":"Rules & words"}. Your answers are saved.</div><button class="btn ghost sm" data-act="wbclose">OK</button></div>`:""}<div class="head"><div><div class="where">Week ${cur} of 24 · ${PH[ph][0]}${w.cp?" · checkpoint":""}</div><h2>${w.t}</h2><div class="goal"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="9" r="7.5"/><circle cx="9" cy="9" r="3.5"/></svg><span>By the end of this week: <b>${w.c}</b></span></div>${WD[cur]?`<button class="wpill" data-tab="world"><span>Around the world</span> ${WD[cur].topic}: <b>${WD[cur].title}</b></button>`:""}</div>
  <div class="pager"><button class="ib" data-w="${cur-1}" ${cur===1?"disabled":""} aria-label="Previous week"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 3L5 8l5 5"/></svg></button><button class="ib" data-w="${cur+1}" ${cur===24?"disabled":""} aria-label="Next week"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3l5 5-5 5"/></svg></button></div></div>
  <div class="tabs" role="tablist">${T.map(t=>`<button role="tab" aria-selected="${tab===t[0]}" data-tab="${t[0]}"><span class="lg">${t[1]}</span><span class="sh">${t[3]}</span>${t[2]?'<span class="dot" aria-label="done"></span>':""}</button>`).join("")}</div>
  <div role="tabpanel">${body}</div>
@@ -1314,8 +1335,8 @@ function paint(){
 }
 function setRun(on){P.run=on;clearInterval(tick);if(on)tick=setInterval(()=>{P.left--;paint()},1000)}
 function block(i){const st=steps(W[cur-1],P.k);P.i=i;P.left=mins(st[i][0])*60;setRun(false);render()}
-function render(){side();main();if(TTS.on&&TTS.q[TTS.i])hl(TTS.q[TTS.i].id)}
-function go(n){n=Math.min(24,Math.max(1,n));if(typeof ttsStop==="function"&&TTS.on)ttsStop();if(P)setRun(false);P=null;Q=null;cur=n;tab="lesson";ct("week_"+n+"_opened");L={v:{},tf:{},rq:{},pro:{},err:{},ord:{},chk:{},wq:{},fl:{},role:false,sec:"read"};try{history.replaceState(null,"","#week-"+n)}catch(e){}render();closeSide();window.scrollTo(0,0)}
+function render(){if(tab==="lesson")L.seen[L.sec]=true;side();main();saveL();if(TTS.on&&TTS.q[TTS.i])hl(TTS.q[TTS.i].id)}
+function go(n){n=Math.min(24,Math.max(1,n));if(typeof ttsStop==="function"&&TTS.on)ttsStop();if(P)setRun(false);P=null;Q=null;cur=n;tab="lesson";ct("week_"+n+"_opened");L=loadL(n);WB=false;try{history.replaceState(null,"","#week-"+n)}catch(e){}render();closeSide();window.scrollTo(0,0)}
 function closeSide(){$("side").classList.remove("open");$("scrim").classList.remove("open")}
 
 document.addEventListener("click",e=>{
@@ -1338,6 +1359,10 @@ document.addEventListener("click",e=>{
   case "clear":for(let i=0;i<8;i++)delete S.c[cur+"-"+tab+i];save();render();break;
   case "qnext":Q.i++;render();break;
   case "retry":Q={w:cur,i:0,p:[]};render();break;
+  case "wbclose":WB=false;render();break;
+  case "reset":L.confirmReset=true;render();break;
+  case "resetno":L.confirmReset=false;render();break;
+  case "resetyes":if(S.L)delete S.L[cur];if(S.q)delete S.q[cur];delete S.s[cur];if(S.w)delete S.w["wr-"+cur];L=blankL();Q=null;tab="lesson";render();ct("w"+cur+"_answers_deleted");break;
   case "complete":S.d[cur]=!S.d[cur];save();if(S.d[cur])ct("w"+cur+"_week_completed");render();break;
  }
 });
@@ -1346,7 +1371,9 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape")closeSide()});
 const fromHash=()=>{const m=/^#week-(\d+)$/.exec(location.hash);return m?+m[1]:null};
 window.addEventListener("hashchange",()=>{const n=fromHash();if(n&&n!==cur)go(n)});
 const ds=Object.keys(S.d).filter(k=>S.d[k]).map(Number);
-go(fromHash()||Math.min(24,ds.length?Math.max(...ds)+1:1));
+{const last=S.last,hn=fromHash();
+ if(last&&last.w&&(!hn||hn===last.w)){go(last.w);tab=last.tab||"lesson";if(!["lesson","world","overview","hw","quiz"].includes(tab))tab="lesson";L.sec=U_SEC.some(s=>s[0]===last.sec)?last.sec:"read";WB=true;render()}
+ else go(hn||Math.min(24,ds.length?Math.max(...ds)+1:1));}
 }
 </script>
 </body>
