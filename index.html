@@ -1243,7 +1243,7 @@ document.addEventListener("change",e=>{const t=e.target;if(t.tagName==="SELECT"&
 
 function side(){
  const d=doneCount(),r=24,C=2*Math.PI*r;
- $("side").innerHTML=`<div class="brand"><h1>Irem’s English</h1><p>24 weeks · Monday and Thursday</p></div>
+ $("side").innerHTML=`<div class="brand"><h1>Irem’s English</h1><p>24 weeks · A1 to B1</p></div>
  <div class="prog"><svg width="60" height="60" viewBox="0 0 60 60"><circle cx="30" cy="30" r="${r}" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="6"/><circle cx="30" cy="30" r="${r}" fill="none" stroke="#40cbbd" stroke-width="6" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-d/24)}" transform="rotate(-90 30 30)"/></svg><div><b>${d} of 24 weeks</b><span>${d===24?"Course complete":"completed"}</span></div></div>
  ${PH.map((p,i)=>`<div class="ph">${p[0]}</div>`+W.slice(i*8,i*8+8).map((w,j)=>{const n=i*8+j+1;return `<button class="wk${n===cur?" on":""}${S.d[n]?" done":""}" data-w="${n}" aria-current="${n===cur?"page":"false"}"><span class="n">${S.d[n]?CHECK:n}</span><span class="t">${w.t}</span>${w.cp?'<span class="cp" title="Checkpoint week"></span>':"<span></span>"}</button>`}).join("")).join("")}`;
  $("mprog").textContent=d+" of 24 weeks done";
@@ -1293,14 +1293,14 @@ function quiz(w){
 
 function main(){
  const w=W[cur-1],ph=Math.ceil(cur/8)-1;
- const T=[["lesson","Lesson",0,"Lesson"],["world","World",0,"World"],["overview","Rules & words",0,"Rules"],["mon","Monday",pct("mon",8)===8,"Mon"],["thu","Thursday",pct("thu",8)===8,"Thu"],["hw","Homework",pct("h",4)===4,"Tasks"],["quiz","Quiz",S.s[cur]!=null,"Quiz"]];
- let body=tab==="lesson"?lesson(w):tab==="world"?`<div class="lbody wtab">${world()}<div class="lfoot"><button class="btn ghost" data-tab="lesson">Back to the lesson</button><button class="btn tq" data-tab="quiz">Finish with the quiz</button></div></div>`:tab==="overview"?overview(w):tab==="mon"||tab==="thu"?session(w,tab):tab==="hw"?homework(w):quiz(w);
- const all=pct("mon",8)===8&&pct("thu",8)===8;
+ const T=[["lesson","Lesson",0,"Lesson"],["world","World",0,"World"],["overview","Rules & words",0,"Rules"],["hw","Homework",pct("h",4)===4,"Tasks"],["quiz","Quiz",S.s[cur]!=null,"Quiz"]];
+ let body=tab==="lesson"?lesson(w):tab==="world"?`<div class="lbody wtab">${world()}<div class="lfoot"><button class="btn ghost" data-tab="lesson">Back to the lesson</button><button class="btn tq" data-tab="quiz">Finish with the quiz</button></div></div>`:tab==="overview"?overview(w):tab==="hw"?homework(w):quiz(w);
+ const all=S.s[cur]!=null;
  $("main").innerHTML=`<div class="head"><div><div class="where">Week ${cur} of 24 · ${PH[ph][0]}${w.cp?" · checkpoint":""}</div><h2>${w.t}</h2><div class="goal"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="9" r="7.5"/><circle cx="9" cy="9" r="3.5"/></svg><span>By the end of this week: <b>${w.c}</b></span></div>${WD[cur]?`<button class="wpill" data-tab="world"><span>Around the world</span> ${WD[cur].topic}: <b>${WD[cur].title}</b></button>`:""}</div>
  <div class="pager"><button class="ib" data-w="${cur-1}" ${cur===1?"disabled":""} aria-label="Previous week"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 3L5 8l5 5"/></svg></button><button class="ib" data-w="${cur+1}" ${cur===24?"disabled":""} aria-label="Next week"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3l5 5-5 5"/></svg></button></div></div>
  <div class="tabs" role="tablist">${T.map(t=>`<button role="tab" aria-selected="${tab===t[0]}" data-tab="${t[0]}"><span class="lg">${t[1]}</span><span class="sh">${t[3]}</span>${t[2]?'<span class="dot" aria-label="done"></span>':""}</button>`).join("")}</div>
  <div role="tabpanel">${body}</div>
- ${(all||S.d[cur])&&!P?`<div class="done-banner"><p>${S.d[cur]?"Week "+cur+" is complete.":"Both sessions are done. Ready to close this week?"}</p><button class="btn ${S.d[cur]?"ghost":"tq"}" data-act="complete">${S.d[cur]?"Mark as not complete":"Mark week "+cur+" complete"}</button></div>`:""}`;
+ ${(all||S.d[cur])&&!P?`<div class="done-banner"><p>${S.d[cur]?"Week "+cur+" is complete.":"Quiz done. Ready to close this week?"}</p><button class="btn ${S.d[cur]?"ghost":"tq"}" data-act="complete">${S.d[cur]?"Mark as not complete":"Mark week "+cur+" complete"}</button></div>`:""}`;
  if(P)paint();
 }
 
